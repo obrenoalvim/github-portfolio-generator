@@ -99,11 +99,13 @@ Campos suportados:
 - `social.email` — e-mail de contato
 
 ## Como os repositórios são escolhidos
-- Busca até 20 repositórios mais recentemente atualizados via `GET /users/:username/repos?sort=updated&per_page=20`
+- Busca todos os repositórios públicos do usuário via `GET /users/:username/repos?per_page=100` (paginado)
 - Exclui repositórios chamados `config`, `readme` ou com o mesmo nome do usuário
+- Ordena os projetos por número de stars (maior para menor)
 - Exibe até 6 projetos em destaque; se `sections.featured` existir, usa exatamente os nomes listados
 - Mostra tópicos do repositório (quando existirem) e métricas (stars/forks)
 - Calcula as principais tecnologias a partir do campo `language` dos repositórios
+- "Stars Total" soma as stars de **todos** os repositórios públicos do usuário (não só os exibidos)
 
 Observação: repositórios cujo nome contenha "fork" são filtrados.
 

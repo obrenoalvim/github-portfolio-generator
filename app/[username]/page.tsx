@@ -93,6 +93,7 @@ export default function UsernamePage() {
 
   const [user, setUser] = useState<GitHubUser | null>(null);
   const [repositories, setRepositories] = useState<Repository[]>([]);
+  const [totalStars, setTotalStars] = useState<number>(0);
   const [config, setConfig] = useState<Config | null>(null);
   const [autoLinkedin, setAutoLinkedin] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(true);
@@ -111,14 +112,24 @@ export default function UsernamePage() {
       const userData: GitHubUser = await userResponse.json();
       setUser(userData);
 
-      // Repositórios
-      const reposResponse = await fetch(
-        `https://api.github.com/users/${uname}/repos?sort=updated&per_page=20`
-      );
-      const reposData: Repository[] = await reposResponse.json();
+      // Repositórios (todas as páginas, para stars total e ordenação corretas)
+      let allRepos: Repository[] = [];
+      let page = 1;
+      while (true) {
+        const reposResponse = await fetch(
+          `https://api.github.com/users/${uname}/repos?per_page=100&page=${page}`
+        );
+        if (!reposResponse.ok) break;
+        const pageData: Repository[] = await reposResponse.json();
+        allRepos = allRepos.concat(pageData);
+        if (pageData.length < 100) break;
+        page++;
+      }
+
+      setTotalStars(allRepos.reduce((sum, repo) => sum + repo.stargazers_count, 0));
 
       const unameLower = String(uname).toLowerCase();
-      const filteredRepos = reposData
+      const filteredRepos = allRepos
         .filter((repo) => !repo.name.toLowerCase().includes('fork'))
         .filter((repo) => {
           const repoNameLower = repo.name.toLowerCase();
@@ -320,7 +331,7 @@ export default function UsernamePage() {
               <Card className="border-none shadow-lg text-center">
                 <CardContent className="p-6 flex flex-col items-center text-center">
                   <div className="text-3xl font-bold" style={{ color: primaryColor }}>
-                    {repositories.reduce((sum, repo) => sum + repo.stargazers_count, 0)}
+                    {totalStars}
                   </div>
                   <div className="text-gray-600">Stars Total</div>
                 </CardContent>

@@ -1,8 +1,18 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { JetBrains_Mono, IBM_Plex_Mono } from 'next/font/google';
 
-const inter = Inter({ subsets: ['latin', 'latin-ext'] });
+const displayFont = JetBrains_Mono({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '600', '700', '800'],
+  variable: '--font-display',
+});
+
+const bodyFont = IBM_Plex_Mono({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '600'],
+  variable: '--font-body',
+});
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://githubportifoliogenerator.vercel.app';
@@ -63,7 +73,7 @@ export const metadata: Metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#3B82F6',
+  themeColor: '#0b0e14',
 };
 
 const jsonLd = {
@@ -102,7 +112,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={inter.className}>{children}</body>
+      <body className={`${displayFont.variable} ${bodyFont.variable} font-sans antialiased`}>
+        {children}
+      </body>
     </html>
   );
 }

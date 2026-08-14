@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Github, User, Code, Star, GitFork } from 'lucide-react';
+import { Code, Star, GitFork, GitCommitHorizontal } from 'lucide-react';
 
 export default function Home() {
   const [username, setUsername] = useState('');
@@ -19,162 +18,205 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      <div className="container mx-auto px-4 py-16">
-        <div className="max-w-4xl mx-auto text-center space-y-12">
-          {/* Hero Section */}
+    <main className="min-h-screen relative bg-background bg-grain bg-scanlines terminal-glow">
+      <div className="container relative z-10 mx-auto px-4 py-20 sm:py-28">
+        <div className="max-w-3xl mx-auto space-y-16">
+          {/* Eyebrow */}
+          <div className="flex justify-center animate-fade-up">
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-muted-foreground">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-dot-pulse" />
+              github-portfolio-generator
+            </span>
+          </div>
+
+          {/* Hero terminal */}
           <div className="space-y-6">
-            <div className="flex justify-center">
-              <div className="p-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full">
-                <Github className="h-12 w-12 text-white" />
-              </div>
-            </div>
-            
-            <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              GitHub Portfolio Generator
+            <h1 className="text-center font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground animate-fade-up [animation-delay:80ms]">
+              Seu perfil GitHub,{' '}
+              <span className="text-primary text-glow">compilado</span> em portfólio.
             </h1>
-            
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Transforme seu perfil GitHub em um portfólio profissional em segundos. 
-              Nosso sistema analisa automaticamente seus repositórios, projetos e 
-              atividades para criar uma apresentação elegante das suas habilidades.
+
+            <p className="text-center text-muted-foreground max-w-xl mx-auto leading-relaxed animate-fade-up [animation-delay:140ms]">
+              Sem builder, sem drag-and-drop. Digite um username, o sistema lê seus
+              repositórios direto da API do GitHub e monta a apresentação.
             </p>
-          </div>
 
-          {/* Search Form */}
-          <div className="max-w-md mx-auto">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="relative">
-                <User className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                <Input
-                  type="text"
-                  placeholder="Digite seu username do GitHub"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="pl-10 h-12 text-lg"
-                />
+            <div className="mx-auto max-w-xl rounded-lg border border-border bg-card shadow-2xl shadow-black/40 overflow-hidden animate-fade-up [animation-delay:200ms]">
+              {/* titlebar */}
+              <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-3">
+                <span className="h-3 w-3 rounded-full bg-[#ff5f56]" />
+                <span className="h-3 w-3 rounded-full bg-[#ffbd2e]" />
+                <span className="h-3 w-3 rounded-full bg-[#27c93f]" />
+                <span className="ml-2 font-mono text-xs text-muted-foreground">portfolio.sh</span>
               </div>
-              <Button 
-                type="submit" 
-                className="w-full h-12 text-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                disabled={!username.trim()}
-              >
-                Gerar Meu Portfólio
-              </Button>
-            </form>
-            
-            <p className="text-sm text-gray-500 mt-4">
-              Exemplo: <button 
-                onClick={() => setUsername('octocat')} 
-                className="text-blue-600 hover:underline font-medium"
-              >
-                octocat
-              </button>
-            </p>
-          </div>
 
-          {/* Features Grid */}
-          <div className="grid md:grid-cols-3 gap-8 mt-16">
-            <Card className="border-none shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-              <CardHeader className="text-center pb-4">
-                <div className="mx-auto p-3 bg-blue-100 rounded-full w-fit">
-                  <Code className="h-8 w-8 text-blue-600" />
-                </div>
-                <CardTitle className="text-xl">Análise Automática</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-base leading-relaxed">
-                  Analisamos automaticamente seus repositórios, linguagens de programação 
-                  e contribuições para destacar suas principais habilidades e projetos.
-                </CardDescription>
-              </CardContent>
-            </Card>
+              <form onSubmit={handleSubmit}>
+                <div className="p-5 sm:p-6 font-mono text-sm sm:text-[15px] space-y-3">
+                  <p className="text-muted-foreground">
+                    <span className="text-primary">$</span> npx github-portfolio-generator
+                  </p>
+                  <p className="diff-add">+ lendo repositórios, linguagens e atividade recente...</p>
+                  <p className="text-muted-foreground">
+                    <span className="text-primary">$</span> informe o usuário e pressione enter
+                  </p>
 
-            <Card className="border-none shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-              <CardHeader className="text-center pb-4">
-                <div className="mx-auto p-3 bg-purple-100 rounded-full w-fit">
-                  <Star className="h-8 w-8 text-purple-600" />
-                </div>
-                <CardTitle className="text-xl">Personalização</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-base leading-relaxed">
-                  Crie um repositório "config" para personalizar cores, layout e 
-                  informações adicionais do seu portfólio de forma totalmente customizada.
-                </CardDescription>
-              </CardContent>
-            </Card>
-
-            <Card className="border-none shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-              <CardHeader className="text-center pb-4">
-                <div className="mx-auto p-3 bg-green-100 rounded-full w-fit">
-                  <GitFork className="h-8 w-8 text-green-600" />
-                </div>
-                <CardTitle className="text-xl">Sempre Atualizado</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-base leading-relaxed">
-                  Seu portfólio é gerado em tempo real, sempre refletindo seus 
-                  projetos mais recentes e atividades no GitHub.
-                </CardDescription>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* How it Works */}
-          <div className="bg-white rounded-2xl p-8 shadow-lg mt-16">
-            <h2 className="text-3xl font-bold text-gray-900 mb-8">Como Funciona</h2>
-            
-            <div className="grid md:grid-cols-3 gap-8 text-left">
-              <div className="space-y-3">
-                <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">
-                    1
+                  <div className="flex items-center gap-2 pt-1">
+                    <span className="text-primary shrink-0">➜</span>
+                    <span className="text-accent-foreground shrink-0 hidden sm:inline">~/github</span>
+                    <span className="text-muted-foreground shrink-0">$</span>
+                    <div className="relative flex-1 flex items-center">
+                      <Input
+                        autoFocus
+                        type="text"
+                        placeholder="octocat"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        className="h-auto flex-1 border-0 bg-transparent px-0 py-0 font-mono text-base text-foreground shadow-none placeholder:text-muted-foreground/40 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                      />
+                      <span className="h-4 w-[7px] bg-primary animate-caret" />
+                    </div>
                   </div>
-                  <h3 className="text-lg font-semibold">Digite seu Username</h3>
                 </div>
-                <p className="text-gray-600 ml-11">
-                  Insira seu nome de usuário do GitHub no campo acima
-                </p>
-              </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 bg-purple-600 text-white rounded-full flex items-center justify-center font-bold">
-                    2
-                  </div>
-                  <h3 className="text-lg font-semibold">Processamento</h3>
+                <div className="flex items-center justify-between gap-3 border-t border-border bg-white/[0.02] px-5 sm:px-6 py-3">
+                  <button
+                    type="button"
+                    onClick={() => setUsername('octocat')}
+                    className="font-mono text-xs text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    exemplo: octocat
+                  </button>
+                  <Button type="submit" size="sm" className="font-mono" disabled={!username.trim()}>
+                    gerar portfólio ↵
+                  </Button>
                 </div>
-                <p className="text-gray-600 ml-11">
-                  Coletamos dados do seu perfil e repositórios via API do GitHub
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold">
-                    3
-                  </div>
-                  <h3 className="text-lg font-semibold">Portfólio Pronto</h3>
-                </div>
-                <p className="text-gray-600 ml-11">
-                  Seu portfólio profissional é gerado instantaneamente
-                </p>
-              </div>
+              </form>
             </div>
           </div>
 
-          {/* Configuration Instructions */}
-          <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8 mt-16">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">💡 Dica de Personalização</h2>
-            <div className="text-left space-y-4">
-              <p className="text-gray-700">
-                Para personalizar seu portfólio, crie um repositório público chamado <code className="bg-white px-2 py-1 rounded text-sm font-mono">config</code> 
-                no seu GitHub com um arquivo <code className="bg-white px-2 py-1 rounded text-sm font-mono">portfolio.json</code>:
+          {/* Features as diff panels */}
+          <div className="grid sm:grid-cols-3 gap-4">
+            {[
+              {
+                file: 'analysis.diff',
+                icon: Code,
+                title: 'Análise Automática',
+                lines: [
+                  'repositórios e linguagens analisados',
+                  'habilidades destacadas automaticamente',
+                ],
+                note: 'sem configuração manual',
+              },
+              {
+                file: 'config.json',
+                icon: Star,
+                title: 'Personalização',
+                lines: [
+                  'crie um repositório "config" público',
+                  'defina cores, layout e seções',
+                ],
+                note: 'totalmente sob seu controle',
+              },
+              {
+                file: 'sync.log',
+                icon: GitFork,
+                title: 'Sempre Atualizado',
+                lines: [
+                  'dados lidos em tempo real via API',
+                  'projetos recentes sempre refletidos',
+                ],
+                note: 'zero cache, zero desatualização',
+              },
+            ].map(({ file, icon: Icon, title, lines, note }, i) => (
+              <div
+                key={file}
+                className="rounded-lg border border-border bg-card overflow-hidden hover:border-primary/40 transition-colors animate-fade-up"
+                style={{ animationDelay: `${260 + i * 80}ms` }}
+              >
+                <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2.5">
+                  <Icon className="h-3.5 w-3.5 text-primary" />
+                  <span className="font-mono text-xs text-muted-foreground">{file}</span>
+                </div>
+                <div className="p-4 space-y-2">
+                  <h3 className="font-display font-semibold text-foreground text-sm">{title}</h3>
+                  <div className="font-mono text-[13px] leading-relaxed space-y-0.5">
+                    {lines.map((l) => (
+                      <p key={l} className="diff-add">+ {l}</p>
+                    ))}
+                    <p className="text-muted-foreground">&nbsp;&nbsp;{note}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* How it works — git log */}
+          <div className="rounded-lg border border-border bg-card p-6 sm:p-8">
+            <p className="font-mono text-xs text-muted-foreground mb-6">
+              <span className="text-primary">$</span> git log --oneline --graph
+            </p>
+
+            <ol className="space-y-6">
+              {[
+                {
+                  hash: 'a1c9f3e',
+                  title: 'Digite seu username',
+                  desc: 'insira o usuário do GitHub no terminal acima',
+                },
+                {
+                  hash: 'e77b02d',
+                  title: 'Processamento',
+                  desc: 'coletamos perfil e repositórios via API do GitHub',
+                },
+                {
+                  hash: '9f4d1ab',
+                  title: 'Portfólio pronto',
+                  desc: 'apresentação profissional gerada instantaneamente',
+                },
+              ].map((step, i, arr) => (
+                <li key={step.hash} className="flex gap-4">
+                  <div className="flex flex-col items-center">
+                    <GitCommitHorizontal className="h-4 w-4 text-primary shrink-0" />
+                    {i < arr.length - 1 && <span className="w-px flex-1 bg-border mt-1" />}
+                  </div>
+                  <div className="pb-2">
+                    <p className="font-mono text-xs text-muted-foreground">
+                      <span className="diff-add">{step.hash}</span>
+                    </p>
+                    <h3 className="font-display font-semibold text-foreground">{step.title}</h3>
+                    <p className="text-muted-foreground text-sm mt-0.5">{step.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* Config tip — second terminal window */}
+          <div className="rounded-lg border border-border bg-card shadow-xl shadow-black/30 overflow-hidden">
+            <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-3">
+              <span className="h-3 w-3 rounded-full bg-[#ff5f56]" />
+              <span className="h-3 w-3 rounded-full bg-[#ffbd2e]" />
+              <span className="h-3 w-3 rounded-full bg-[#27c93f]" />
+              <span className="ml-2 font-mono text-xs text-muted-foreground">
+                config/portfolio.json
+              </span>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <p className="text-muted-foreground text-sm">
+                💡 Crie um repositório público chamado{' '}
+                <code className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-xs text-primary">
+                  config
+                </code>{' '}
+                com um arquivo{' '}
+                <code className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-xs text-primary">
+                  portfolio.json
+                </code>{' '}
+                para personalizar o resultado:
               </p>
-              
-              <div className="bg-white rounded-lg p-4 font-mono text-sm overflow-x-auto">
-                <pre className="text-gray-800">{`{
+
+              <pre className="rounded-md border border-border bg-background p-4 font-mono text-[13px] leading-relaxed overflow-x-auto text-foreground/80">
+{`{
   "theme": {
     "primaryColor": "#3B82F6",
     "backgroundColor": "#F8FAFC",
@@ -189,8 +231,8 @@ export default function Home() {
     "linkedin": "seu-linkedin",
     "website": "https://seusite.com"
   }
-}`}</pre>
-              </div>
+}`}
+              </pre>
             </div>
           </div>
         </div>

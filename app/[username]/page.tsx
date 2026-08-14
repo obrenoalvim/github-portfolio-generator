@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,9 +21,10 @@ import {
   Linkedin,
   Globe,
   Mail,
+  BarChart3,
+  FolderGit2,
 } from 'lucide-react';
 import ExperienceTimeline from '@/components/ExperienceTimeline';
-
 
 interface GitHubUser {
   login: string;
@@ -82,9 +83,27 @@ interface Config {
   };
 }
 
-// Metadata básico (genérico)
-
-
+// Cores oficiais aproximadas do GitHub Linguist, usadas no indicador de linguagem
+const LANGUAGE_COLORS: Record<string, string> = {
+  JavaScript: '#f1e05a',
+  TypeScript: '#3178c6',
+  Python: '#3572A5',
+  HTML: '#e34c26',
+  CSS: '#563d7c',
+  Java: '#b07219',
+  Go: '#00ADD8',
+  Rust: '#dea584',
+  'C++': '#f34b7d',
+  C: '#555555',
+  'C#': '#178600',
+  Ruby: '#701516',
+  PHP: '#4F5D95',
+  Shell: '#89e051',
+  Swift: '#F05138',
+  Kotlin: '#A97BFF',
+  Vue: '#41b883',
+  Dart: '#00B4AB',
+};
 
 export default function UsernamePage() {
   const router = useRouter();
@@ -197,7 +216,6 @@ export default function UsernamePage() {
 
   const theme = config?.theme || {};
   const primaryColor = theme.primaryColor || '#3B82F6';
-  const backgroundColor = theme.backgroundColor || '#F8FAFC';
 
   const linkedinUrl = config?.social?.linkedin
     ? `https://linkedin.com/in/${config.social.linkedin}`
@@ -220,49 +238,68 @@ export default function UsernamePage() {
     .slice(0, 8);
 
   return (
-    <main className="min-h-screen" style={{ backgroundColor }}>
-      <div className="container mx-auto px-4 py-8">
+    <main className="min-h-screen bg-background bg-grain bg-scanlines">
+      <div className="container relative z-10 mx-auto px-4 py-8">
+        {/* Breadcrumb */}
+        <div className="flex items-center justify-between mb-8 font-mono text-xs text-muted-foreground">
+          <a href="/" className="inline-flex items-center gap-1.5 hover:text-primary transition-colors">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            cd ..
+          </a>
+          <span>
+            <span className="text-primary">~</span>/github-portfolio-generator/{user.login}
+          </span>
+        </div>
+
         {/* Profile Header */}
-        <div className="grid lg:grid-cols-3 gap-8 mb-12">
-          <div className="lg:col-span-1 space-y-8">
-            <Card className="border-none shadow-xl">
-              <CardContent className="p-8 text-center">
+        <div className="grid lg:grid-cols-3 gap-6 mb-12">
+          <div className="lg:col-span-1 space-y-6">
+            <div className="rounded-lg border border-border bg-card overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
+                <span className="ml-1 font-mono text-xs text-muted-foreground">profile.json</span>
+              </div>
+
+              <div className="p-8 text-center">
                 <Image
                   src={user.avatar_url}
                   alt={user.name || user.login}
-                  width={128}
-                  height={128}
+                  width={112}
+                  height={112}
                   priority
-                  className="w-32 h-32 rounded-full mx-auto mb-6 border-4 border-white shadow-lg"
+                  className="w-28 h-28 rounded-full mx-auto mb-6"
+                  style={{ boxShadow: `0 0 0 3px hsl(var(--card)), 0 0 0 5px ${primaryColor}55` }}
                 />
-                
-                <h1 className="text-3xl font-bold mb-2" style={{ color: primaryColor }}>
+
+                <h1 className="font-display text-2xl font-bold mb-1" style={{ color: primaryColor }}>
                   {user.name || user.login}
                 </h1>
-                
-                <p className="text-gray-600 mb-4">@{user.login}</p>
-                
+
+                <p className="font-mono text-sm text-muted-foreground mb-4">@{user.login}</p>
+
                 {user.bio && (
-                  <p className="text-gray-700 mb-6 leading-relaxed">
+                  <p className="text-foreground/80 mb-6 leading-relaxed text-sm">
                     {config?.sections?.about || user.bio}
                   </p>
                 )}
 
-                <div className="space-y-3 text-sm text-gray-600">
+                <div className="space-y-2.5 text-sm text-muted-foreground">
                   {user.location && (
                     <div className="flex items-center justify-center space-x-2">
                       <MapPin className="h-4 w-4" />
                       <span>{user.location}</span>
                     </div>
                   )}
-                  
+
                   {user.company && (
                     <div className="flex items-center justify-center space-x-2">
                       <Users className="h-4 w-4" />
                       <span>{user.company}</span>
                     </div>
                   )}
-                  
+
                   <div className="flex items-center justify-center space-x-2">
                     <Calendar className="h-4 w-4" />
                     <span>Membro desde {new Date(user.created_at).getFullYear()}</span>
@@ -270,14 +307,14 @@ export default function UsernamePage() {
                 </div>
 
                 {/* Social Links */}
-                <div className="flex justify-center flex-wrap gap-3 mt-6">
+                <div className="flex justify-center flex-wrap gap-2 mt-6">
                   <Button variant="outline" size="sm" asChild>
                     <a href={user.html_url} target="_blank" rel="noopener noreferrer">
                       <Github className="h-4 w-4 mr-2" />
                       GitHub
                     </a>
                   </Button>
-                  
+
                   {linkedinUrl && (
                     <Button variant="outline" size="sm" asChild>
                       <a href={linkedinUrl} target="_blank" rel="noopener noreferrer">
@@ -286,7 +323,7 @@ export default function UsernamePage() {
                       </a>
                     </Button>
                   )}
-                  
+
                   {(config?.social?.website || user.blog) && (
                     <Button variant="outline" size="sm" asChild>
                       <a href={config?.social?.website || user.blog} target="_blank" rel="noopener noreferrer">
@@ -305,65 +342,67 @@ export default function UsernamePage() {
                     </Button>
                   )}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
             {/* Stats abaixo do card */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <Card className="border-none shadow-lg text-center">
-                <CardContent className="p-6 flex flex-col items-center text-center">
-                  <div className="text-3xl font-bold" style={{ color: primaryColor }}>
+            <div className="rounded-lg border border-border bg-card overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2.5">
+                <BarChart3 className="h-3.5 w-3.5 text-primary" />
+                <span className="font-mono text-xs text-muted-foreground">stats.log</span>
+              </div>
+              <div className="p-5 grid grid-cols-3 divide-x divide-border font-mono">
+                <div className="flex flex-col items-center text-center px-2">
+                  <div className="text-xl font-bold" style={{ color: primaryColor }}>
                     {user.public_repos}
                   </div>
-                  <div className="text-gray-600">Repositórios</div>
-                </CardContent>
-              </Card>
-              
-              <Card className="border-none shadow-lg text-center">
-                <CardContent className="p-6 flex flex-col items-center text-center">
-                  <div className="text-3xl font-bold" style={{ color: primaryColor }}>
+                  <div className="text-[11px] text-muted-foreground mt-1">repos</div>
+                </div>
+
+                <div className="flex flex-col items-center text-center px-2">
+                  <div className="text-xl font-bold" style={{ color: primaryColor }}>
                     {user.followers}
                   </div>
-                  <div className="text-gray-600">Seguidores</div>
-                </CardContent>
-              </Card>
-              
-              <Card className="border-none shadow-lg text-center">
-                <CardContent className="p-6 flex flex-col items-center text-center">
-                  <div className="text-3xl font-bold" style={{ color: primaryColor }}>
+                  <div className="text-[11px] text-muted-foreground mt-1">followers</div>
+                </div>
+
+                <div className="flex flex-col items-center text-center px-2">
+                  <div className="text-xl font-bold" style={{ color: primaryColor }}>
                     {totalStars}
                   </div>
-                  <div className="text-gray-600">Stars Total</div>
-                </CardContent>
-              </Card>
+                  <div className="text-[11px] text-muted-foreground mt-1">stars</div>
+                </div>
+              </div>
             </div>
 
             {/* Tecnologias abaixo do card */}
-            <Card className="border-none shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Code className="h-5 w-5" style={{ color: primaryColor }} />
-                  <span>Principais Tecnologias</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
+            <div className="rounded-lg border border-border bg-card overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2.5">
+                <Code className="h-3.5 w-3.5 text-primary" />
+                <span className="font-mono text-xs text-muted-foreground">stack.json</span>
+              </div>
+              <div className="p-4">
                 <div className="flex flex-wrap gap-2">
                   {config?.sections?.skills ? (
                     config.sections.skills.map((skill) => (
-                      <Badge key={skill} variant="secondary" className="text-sm py-1 px-3">
+                      <Badge key={skill} variant="secondary" className="font-mono text-xs py-1 px-2.5">
                         {skill}
                       </Badge>
                     ))
                   ) : (
                     sortedLanguages.map(([language, count]) => (
-                      <Badge key={language} variant="secondary" className="text-sm py-1 px-3">
+                      <Badge key={language} variant="secondary" className="font-mono text-xs py-1 px-2.5">
+                        <span
+                          className="mr-1.5 h-1.5 w-1.5 rounded-full inline-block"
+                          style={{ backgroundColor: LANGUAGE_COLORS[language] || primaryColor }}
+                        />
                         {language} ({count})
                       </Badge>
                     ))
                   )}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
 
           <div className="lg:col-span-2 space-y-8">
@@ -377,60 +416,73 @@ export default function UsernamePage() {
 
         {/* Repositories */}
         <div>
-          <h2 className="text-3xl font-bold mb-8 flex items-center space-x-3">
-            <BookOpen className="h-8 w-8" style={{ color: primaryColor }} />
+          <p className="font-mono text-xs text-muted-foreground mb-3">
+            <span className="text-primary">$</span> ls ./projetos --featured
+          </p>
+          <h2 className="font-display text-2xl font-bold mb-6 flex items-center space-x-3">
+            <BookOpen className="h-6 w-6" style={{ color: primaryColor }} />
             <span>Projetos em Destaque</span>
           </h2>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {featuredRepos.map((repo) => (
-              <Card key={repo.id} className="border-none shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <CardTitle className="text-lg line-clamp-1">
+              <Card
+                key={repo.id}
+                className="border-border bg-card shadow-none hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40 transition-all duration-200 overflow-hidden p-0"
+              >
+                <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2">
+                  <FolderGit2 className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />
+                  <span className="font-mono text-xs text-muted-foreground truncate">
+                    ~/{user.login}/{repo.name}
+                  </span>
+                </div>
+
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <CardTitle className="text-base font-mono line-clamp-1">
                       {repo.name}
                     </CardTitle>
-                    <Button variant="ghost" size="sm" asChild>
+                    <Button variant="ghost" size="sm" className="h-7 w-7 p-0 shrink-0" asChild>
                       <a href={repo.html_url} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="h-4 w-4" />
+                        <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     </Button>
                   </div>
                   {repo.description && (
-                    <CardDescription className="line-clamp-2">
+                    <p className="text-sm text-muted-foreground line-clamp-2">
                       {repo.description}
-                    </CardDescription>
+                    </p>
                   )}
                 </CardHeader>
-                
-                <CardContent>
-                  <div className="space-y-4">
+
+                <CardContent className="pt-0">
+                  <div className="space-y-3">
                     {/* Topics */}
                     {repo.topics.length > 0 && (
                       <div className="flex flex-wrap gap-1">
                         {repo.topics.slice(0, 3).map((topic) => (
-                          <Badge key={topic} variant="outline" className="text-xs">
+                          <Badge key={topic} variant="outline" className="font-mono text-[10px] border-border">
                             {topic}
                           </Badge>
                         ))}
                       </div>
                     )}
-                    
+
                     {/* Stats and Language */}
-                    <div className="flex items-center justify-between text-sm text-gray-600">
-                      <div className="flex items-center space-x-4">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground font-mono pt-1 border-t border-border">
+                      <div className="flex items-center space-x-4 pt-3">
                         {repo.language && (
-                          <span className="flex items-center space-x-1">
-                            <div 
-                              className="w-3 h-3 rounded-full" 
-                              style={{ backgroundColor: primaryColor }}
+                          <span className="flex items-center space-x-1.5">
+                            <div
+                              className="w-2.5 h-2.5 rounded-full"
+                              style={{ backgroundColor: LANGUAGE_COLORS[repo.language] || primaryColor }}
                             />
                             <span>{repo.language}</span>
                           </span>
                         )}
                       </div>
-                      
-                      <div className="flex items-center space-x-3">
+
+                      <div className="flex items-center space-x-3 pt-3">
                         <span className="flex items-center space-x-1">
                           <Star className="h-3 w-3" />
                           <span>{repo.stargazers_count}</span>
@@ -449,9 +501,9 @@ export default function UsernamePage() {
 
           {repositories.length > 6 && (
             <div className="text-center mt-8">
-              <Button variant="outline" asChild>
+              <Button variant="outline" asChild className="font-mono">
                 <a href={user.html_url} target="_blank" rel="noopener noreferrer">
-                  Ver todos os {user.public_repos} repositórios no GitHub
+                  ver todos os {user.public_repos} repositórios
                   <Github className="h-4 w-4 ml-2" />
                 </a>
               </Button>
@@ -460,11 +512,11 @@ export default function UsernamePage() {
         </div>
 
         {/* Footer */}
-        <div className="text-center mt-16 pt-8 border-t border-gray-200">
-          <p className="text-gray-600">
-            Portfólio gerado automaticamente via{' '}
+        <div className="text-center mt-16 pt-8 border-t border-border font-mono text-xs">
+          <p className="text-muted-foreground">
+            <span className="text-primary">$</span> gerado via{' '}
             <a href="/" className="font-medium hover:underline" style={{ color: primaryColor }}>
-              GitHub Portfolio Generator
+              github-portfolio-generator
             </a>
           </p>
         </div>
@@ -475,35 +527,37 @@ export default function UsernamePage() {
 
 function LoadingSkeleton() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      <div className="container mx-auto px-4 py-8">
-        <Skeleton className="h-10 w-24 mb-8" />
-        
-        <div className="grid lg:grid-cols-3 gap-8 mb-12">
-          <div className="lg:col-span-1 space-y-8">
-            <Card>
+    <div className="min-h-screen bg-background bg-grain bg-scanlines">
+      <div className="container relative z-10 mx-auto px-4 py-8">
+        <Skeleton className="h-4 w-40 mb-8" />
+
+        <div className="grid lg:grid-cols-3 gap-6 mb-12">
+          <div className="lg:col-span-1 space-y-6">
+            <Card className="border-border bg-card">
               <CardContent className="p-8 text-center space-y-4">
-                <Skeleton className="w-32 h-32 rounded-full mx-auto" />
-                <Skeleton className="h-8 w-48 mx-auto" />
-                <Skeleton className="h-4 w-32 mx-auto" />
-                <Skeleton className="h-20 w-full" />
+                <Skeleton className="w-28 h-28 rounded-full mx-auto" />
+                <Skeleton className="h-7 w-40 mx-auto" />
+                <Skeleton className="h-4 w-28 mx-auto" />
+                <Skeleton className="h-16 w-full" />
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {[...Array(3)].map((_, i) => (
-                <Card key={i}>
-                  <CardContent className="p-6 text-center">
-                    <Skeleton className="h-8 w-16 mx-auto mb-2" />
-                    <Skeleton className="h-4 w-20 mx-auto" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+            <Card className="border-border bg-card">
+              <CardContent className="p-5">
+                <div className="grid grid-cols-3 gap-4">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="space-y-2 flex flex-col items-center">
+                      <Skeleton className="h-6 w-10" />
+                      <Skeleton className="h-3 w-12" />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
 
-            <Card>
+            <Card className="border-border bg-card">
               <CardHeader>
-                <Skeleton className="h-6 w-48" />
+                <Skeleton className="h-4 w-40" />
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
@@ -514,11 +568,11 @@ function LoadingSkeleton() {
               </CardContent>
             </Card>
           </div>
-          
+
           <div className="lg:col-span-2">
-            <Card>
+            <Card className="border-border bg-card">
               <CardHeader>
-                <Skeleton className="h-6 w-48" />
+                <Skeleton className="h-4 w-40" />
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
@@ -539,16 +593,16 @@ function LoadingSkeleton() {
         </div>
 
         <div className="space-y-6">
-          <Skeleton className="h-8 w-64" />
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <Skeleton className="h-7 w-56" />
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {[...Array(6)].map((_, i) => (
-              <Card key={i}>
+              <Card key={i} className="border-border bg-card">
                 <CardHeader>
-                  <Skeleton className="h-6 w-full" />
+                  <Skeleton className="h-5 w-full" />
                   <Skeleton className="h-4 w-3/4" />
                 </CardHeader>
                 <CardContent>
-                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-14 w-full" />
                 </CardContent>
               </Card>
             ))}
@@ -561,28 +615,28 @@ function LoadingSkeleton() {
 
 function ErrorState({ error, onBack }: { error: string | null; onBack: () => void }) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center">
-      <div className="max-w-md mx-auto text-center space-y-6">
-        <div className="p-6 bg-red-50 rounded-full w-fit mx-auto">
-          <Github className="h-12 w-12 text-red-500" />
+    <div className="min-h-screen bg-background bg-grain bg-scanlines flex items-center justify-center">
+      <div className="max-w-md mx-auto text-center space-y-6 px-4">
+        <div className="rounded-lg border border-destructive/30 bg-card overflow-hidden text-left font-mono text-sm">
+          <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
+            <span className="ml-1 text-xs text-muted-foreground">error.log</span>
+          </div>
+          <div className="p-5 space-y-2">
+            <p className="diff-remove">- fetch(usuário) falhou</p>
+            <p className="text-muted-foreground">{error || 'Não foi possível carregar o perfil do GitHub'}</p>
+          </div>
         </div>
-        
-        <div className="space-y-2">
-          <h1 className="text-2xl font-bold text-gray-900">
-            Ops! Algo deu errado
-          </h1>
-          <p className="text-gray-600">
-            {error || 'Não foi possível carregar o perfil do GitHub'}
-          </p>
-        </div>
-        
+
         <div className="space-y-3">
-          <Button onClick={onBack} className="w-full">
+          <Button onClick={onBack} className="w-full font-mono">
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Voltar ao Início
+            cd ~/
           </Button>
-          
-          <p className="text-sm text-gray-500">
+
+          <p className="text-sm text-muted-foreground">
             Verifique se o nome de usuário está correto e se o perfil é público
           </p>
         </div>

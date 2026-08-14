@@ -1,8 +1,8 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Briefcase } from 'lucide-react';
+import { Briefcase, GitCommitHorizontal } from 'lucide-react';
 
 export interface ExperienceItem {
   title: string;
@@ -22,45 +22,57 @@ export default function ExperienceTimeline({
   if (!experiences || experiences.length === 0) return null;
 
   return (
-    <Card className="border-none shadow-lg">
-      <CardHeader>
-        <CardTitle className="flex items-center space-x-2">
-          <Briefcase className="h-5 w-5" style={{ color: primaryColor }} />
-          <span>Experiências</span>
+    <Card className="border-border bg-card shadow-none">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center space-x-2 text-sm font-mono font-medium text-muted-foreground">
+          <Briefcase className="h-4 w-4" style={{ color: primaryColor }} />
+          <span>git log --oneline experiencias</span>
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <ol className="relative border-l border-gray-200">
+        <ol>
           {experiences.map((exp, idx) => (
-            <li key={`${exp.company}-${exp.title}-${idx}`} className="mb-8 ml-6">
-              <span
-                className="absolute -left-1.5 mt-2 flex h-3 w-3 items-center justify-center rounded-full border border-white"
-                style={{ backgroundColor: primaryColor }}
-              />
-
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">
-                    {exp.title}
-                  </h3>
-                  <div className="mt-1">
-                    <Badge variant="secondary">{exp.company}</Badge>
-                  </div>
-                </div>
-                <div className="text-sm text-gray-600 whitespace-nowrap">{exp.period}</div>
+            <li key={`${exp.company}-${exp.title}-${idx}`} className="flex gap-4">
+              <div className="flex flex-col items-center">
+                <GitCommitHorizontal
+                  className="h-4 w-4 shrink-0 mt-1"
+                  style={{ color: primaryColor }}
+                />
+                {idx < experiences.length - 1 && (
+                  <span className="w-px flex-1 bg-border mt-1" />
+                )}
               </div>
 
-              {exp.summary && (
-                <p className="mt-3 text-gray-700">{exp.summary}</p>
-              )}
+              <div className="pb-8 flex-1">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1">
+                  <div>
+                    <h3 className="font-display text-base font-semibold text-foreground">
+                      {exp.title}
+                    </h3>
+                    <div className="mt-1.5">
+                      <Badge variant="secondary" className="font-mono text-xs">{exp.company}</Badge>
+                    </div>
+                  </div>
+                  <div className="font-mono text-xs text-muted-foreground whitespace-nowrap">
+                    {exp.period}
+                  </div>
+                </div>
 
-              {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
-                <ul className="mt-3 list-disc pl-5 space-y-1 text-gray-700">
-                  {exp.highlights.map((h, i) => (
-                    <li key={i}>{h}</li>
-                  ))}
-                </ul>
-              )}
+                {exp.summary && (
+                  <p className="mt-3 text-sm text-foreground/80">{exp.summary}</p>
+                )}
+
+                {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
+                  <ul className="mt-3 space-y-1.5">
+                    {exp.highlights.map((h, i) => (
+                      <li key={i} className="flex gap-2 text-sm text-foreground/80">
+                        <span className="diff-add font-mono shrink-0">+</span>
+                        <span>{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </li>
           ))}
         </ol>

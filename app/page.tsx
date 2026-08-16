@@ -43,7 +43,7 @@ export default function Home() {
 
             <div className="mx-auto max-w-xl rounded-lg border border-border bg-card shadow-2xl shadow-black/40 overflow-hidden animate-fade-up [animation-delay:200ms]">
               {/* titlebar */}
-              <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-3">
+              <div aria-hidden="true" className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-3">
                 <span className="h-3 w-3 rounded-full bg-[#ff5f56]" />
                 <span className="h-3 w-3 rounded-full bg-[#ffbd2e]" />
                 <span className="h-3 w-3 rounded-full bg-[#27c93f]" />
@@ -193,7 +193,7 @@ export default function Home() {
 
           {/* Config tip — second terminal window */}
           <div className="rounded-lg border border-border bg-card shadow-xl shadow-black/30 overflow-hidden">
-            <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-3">
+            <div aria-hidden="true" className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-3">
               <span className="h-3 w-3 rounded-full bg-[#ff5f56]" />
               <span className="h-3 w-3 rounded-full bg-[#ffbd2e]" />
               <span className="h-3 w-3 rounded-full bg-[#27c93f]" />

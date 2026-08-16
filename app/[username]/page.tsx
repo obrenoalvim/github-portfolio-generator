@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ interface Repository {
   name: string;
   description: string;
   html_url: string;
+  homepage: string | null;
   language: string;
   stargazers_count: number;
   forks_count: number;
@@ -126,6 +128,11 @@ export default function UsernamePage() {
       // Perfil
       const userResponse = await fetch(`https://api.github.com/users/${uname}`);
       if (!userResponse.ok) {
+        if (userResponse.status === 403 || userResponse.status === 429) {
+          throw new Error(
+            'Limite de requisições da API do GitHub atingido. Tente novamente em alguns minutos.'
+          );
+        }
         throw new Error('Usuário não encontrado');
       }
       const userData: GitHubUser = await userResponse.json();
@@ -242,10 +249,10 @@ export default function UsernamePage() {
       <div className="container relative z-10 mx-auto px-4 py-8">
         {/* Breadcrumb */}
         <div className="flex items-center justify-between mb-8 font-mono text-xs text-muted-foreground">
-          <a href="/" className="inline-flex items-center gap-1.5 hover:text-primary transition-colors">
+          <Link href="/" className="inline-flex items-center gap-1.5 hover:text-primary transition-colors">
             <ArrowLeft className="h-3.5 w-3.5" />
             cd ..
-          </a>
+          </Link>
           <span>
             <span className="text-primary">~</span>/github-portfolio-generator/{user.login}
           </span>
@@ -255,7 +262,7 @@ export default function UsernamePage() {
         <div className="grid lg:grid-cols-3 gap-6 mb-12">
           <div className="lg:col-span-1 space-y-6">
             <div className="rounded-lg border border-border bg-card overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2.5">
+              <div aria-hidden="true" className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
@@ -442,11 +449,30 @@ export default function UsernamePage() {
                     <CardTitle className="text-base font-mono line-clamp-1">
                       {repo.name}
                     </CardTitle>
-                    <Button variant="ghost" size="sm" className="h-7 w-7 p-0 shrink-0" asChild>
-                      <a href={repo.html_url} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    </Button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {repo.homepage && !repo.homepage.includes('github.com') && (
+                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" asChild>
+                          <a
+                            href={repo.homepage}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Abrir site de ${repo.name}`}
+                          >
+                            <Globe className="h-3.5 w-3.5" />
+                          </a>
+                        </Button>
+                      )}
+                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0" asChild>
+                        <a
+                          href={repo.html_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Abrir ${repo.name} no GitHub`}
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </Button>
+                    </div>
                   </div>
                   {repo.description && (
                     <p className="text-sm text-muted-foreground line-clamp-2">
@@ -515,9 +541,9 @@ export default function UsernamePage() {
         <div className="text-center mt-16 pt-8 border-t border-border font-mono text-xs">
           <p className="text-muted-foreground">
             <span className="text-primary">$</span> gerado via{' '}
-            <a href="/" className="font-medium hover:underline" style={{ color: primaryColor }}>
+            <Link href="/" className="font-medium hover:underline" style={{ color: primaryColor }}>
               github-portfolio-generator
-            </a>
+            </Link>
           </p>
         </div>
       </div>
@@ -618,7 +644,7 @@ function ErrorState({ error, onBack }: { error: string | null; onBack: () => voi
     <div className="min-h-screen bg-background bg-grain bg-scanlines flex items-center justify-center">
       <div className="max-w-md mx-auto text-center space-y-6 px-4">
         <div className="rounded-lg border border-destructive/30 bg-card overflow-hidden text-left font-mono text-sm">
-          <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2.5">
+          <div aria-hidden="true" className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />

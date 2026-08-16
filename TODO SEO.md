@@ -1,6 +1,6 @@
 # TODO SEO
 
-> Last updated: 2026-07-04
+> Last updated: 2026-08-14
 
 ## Pending Changes
 
@@ -12,21 +12,29 @@
 - **Risk:** Requires adding a `GITHUB_TOKEN` (classic PAT, no scopes needed for public read) as an env var and passing `Authorization: Bearer ${token}` on the fetch — a config/env change, and the token must be kept server-side only. Raises rate limit to 5,000/hour.
 - **Effort:** Low-Medium (add env var + one header; decide whether to also move the client-side fetch in `page.tsx` behind a server route to use the same token).
 
-### Design a real Open Graph image (text + branding)
-- **Source:** https://nextjs.org/docs/app/getting-started/metadata-and-og-images
-- **What:** `app/opengraph-image.png` / `app/icon.png` / `app/apple-icon.png` are auto-generated placeholders (blue→purple gradient, abstract "profile card" mark). No wordmark/tagline text.
-- **Where:** `app/opengraph-image.png`
-- **Why:** A version with "GitHub Portfolio Generator" text plus the tagline would convert better on shared links.
-- **Risk:** None — visual-only swap.
-- **Effort:** Medium (real design pass, not a scripted placeholder).
-
-### Reconsider mixing AI-training bots with AI-search/citation bots in robots.ts
-- **Source:** https://nohacks.co/blog/ai-user-agents-landscape-2026 — 2026 guidance splits crawlers into "training" (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended) vs. "retrieval/citation" (OAI-SearchBot, PerplexityBot, Claude-SearchBot) and recommends deciding on each independently.
-- **What:** `app/robots.ts` currently allows both categories identically.
+### Reconsider mixing AI-training bots with AI-search/citation bots, and add Bytespider/CCBot policy
+- **Source:** https://nohacks.co/blog/ai-user-agents-landscape-2026 — splits crawlers into "training" (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended) vs. "retrieval/citation" (OAI-SearchBot, PerplexityBot, Claude-SearchBot). Reinforced by 2026 GEO guidance (llms.txt best-practice research, Aug 2026): recommends explicitly blocking Bytespider (ByteDance/TikTok scraper, not a citation bot) and making a case-by-case call on CCBot (Common Crawl — many other AI trainers reuse this dataset).
+- **What:** `app/robots.ts` currently has one rule (`userAgent: ['*', 'GPTBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Bingbot', 'OAI-SearchBot'], allow: '/'`). Because of the `'*'` entry, every other bot — including Bytespider and CCBot — is implicitly allowed too, with no way to tell from the file that this was a deliberate choice.
 - **Where:** `app/robots.ts:9-20`
-- **Why:** Purely a site-owner policy decision (does Breno want GitHub-derived portfolio content used for model training, or just cited in AI answers?) — not a bug.
-- **Risk:** None technically; a values/policy call, not applying without explicit direction.
-- **Effort:** Low (a few `disallow` entries) if the owner decides to split them.
+- **Why:** Whether to allow model-training crawlers (vs. only citation/retrieval bots) and whether to allow Bytespider/CCBot are policy decisions about Breno's own content, not bugs — left for explicit direction.
+- **Risk:** None technically; a values call, not applying without explicit direction.
+- **Effort:** Low (a few `disallow` entries) once the owner decides.
+
+### Add a visible FAQ section + FAQPage JSON-LD to the homepage
+- **Source:** GEO research (Aug 2026, multiple 2026 GEO guides) — "write the visible FAQ first, then add schema only after the answer is on the page"; pages with structured lists/Q&A saw 30-40% higher visibility in AI-generated answers in a 10k-query study.
+- **What:** Add a short, real FAQ block to `app/page.tsx` (e.g. "É gratuito?", "Preciso de conta ou login?", "Como funciona o repositório `config`?", "Meus dados ficam salvos em algum lugar?") answered honestly from what the app actually does, then mirror it as `FAQPage` JSON-LD.
+- **Where:** New section in `app/page.tsx` (below the config-tip terminal window); JSON-LD added in `app/layout.tsx` or a small client/server component.
+- **Why:** Gives AI answer engines (ChatGPT, Perplexity, Google AI Overviews) extractable Q&A content to cite directly, and answers real user hesitations (no-login, free, how config works) at the point of decision.
+- **Risk:** Content/structure change to the homepage — needs real, accurate copy (not filler) and should match the current terminal design language; a layout call, not a mechanical one.
+- **Effort:** Medium.
+
+### Per-user dynamic Open Graph image
+- **Source:** Same GEO "freshness/specificity" guidance as above, applied to `app/[username]/layout.tsx`'s existing metadata.
+- **What:** Right now `openGraph.images` for `/[username]` reuses the visitor's raw GitHub avatar URL. A generated image (avatar + name + top languages, rendered in the same dark-terminal style as the new root `app/opengraph-image.tsx`) via `app/[username]/opengraph-image.tsx` would look branded and consistent instead of a bare avatar.
+- **Where:** New file `app/[username]/opengraph-image.tsx`, reusing `fetchGitHubUser` from `app/[username]/layout.tsx:16`.
+- **Why:** Branded, on-theme share cards for every generated portfolio instead of a plain photo.
+- **Risk:** Adds another unauthenticated `api.github.com` call per share-card render — compounds the exact rate-limit problem already tracked below, so should not ship before that item is addressed.
+- **Effort:** Medium — blocked on the GitHub rate-limit fix below.
 
 ## Applied
 - Fixed Next.js 15 breaking change in `app/[username]/layout.tsx`: `params` must be awaited as a `Promise`.
@@ -37,3 +45,5 @@
 - Added `/octocat` example page to `app/sitemap.ts`.
 - Switched the avatar `<img>` in `app/[username]/page.tsx` to `next/image` (LCP element) with `priority` and `next.config.js` `remotePatterns` for `avatars.githubusercontent.com`.
 - Changed root wrapper `<div>` to `<main>` landmark in `app/page.tsx` and `app/[username]/page.tsx`.
+- Replaced static placeholder `app/icon.png` / `app/apple-icon.png` / `app/opengraph-image.png` (blue→purple gradient, off-brand since the dark-terminal redesign) with dynamic `next/og` `ImageResponse` routes (`app/icon.tsx`, `app/apple-icon.tsx`, `app/opengraph-image.tsx`) matching the current dark/git-green terminal-window visual identity. Verified rendered output and confirmed `<meta property="og:image">` / `<link rel="icon">` / `<link rel="apple-touch-icon">` resolve correctly.
+- Updated `public/llms.txt`: fixed stale "Next.js 14" → "Next.js 15" (matches `package.json`), added a short paragraph describing the dark-terminal visual identity so AI systems describe the product accurately (source: llms.txt 2026 best-practice research — content should stay current, minimum quarterly).

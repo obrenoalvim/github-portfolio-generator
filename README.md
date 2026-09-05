@@ -1,58 +1,62 @@
+English | [Português](README.pt.md)
+
 # GitHub Portfolio Generator
 
 [![CI](https://github.com/obrenoalvim/github-portfolio-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/obrenoalvim/github-portfolio-generator/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Transforme seu perfil do GitHub em um portfólio profissional e personalizável. Este projeto em Next.js consome a API pública do GitHub para exibir informações do usuário, projetos em destaque, tecnologias principais e uma linha do tempo de experiência (opcional via configuração).
+Turns any GitHub profile into a polished, ready-to-share portfolio website. This Next.js project consumes the public GitHub API to display user info, featured projects, top technologies and an optional experience timeline (via configuration).
 
-- Geração instantânea de portfólio em `/[username]`
-- Destaque de repositórios com stars, forks, tópicos e linguagem
-- Cálculo automático de principais tecnologias pelas linguagens dos repositórios
-- Personalização por repositório `config` com arquivo `portfolio.json`
-- Tema customizável (cores/background)
-- Linha do tempo de experiências profissionais (opcional)
-- UI moderna com Tailwind CSS e componentes shadcn/ui
+**Live demo:** [githubportifoliogenerator.vercel.app](https://githubportifoliogenerator.vercel.app/)
 
-## Tecnologias
+- Instant portfolio generation at `/[username]`
+- Repository highlights with stars, forks, topics and language
+- Automatic top-technologies calculation from repository languages
+- Per-repository customization via a `config` repo with a `portfolio.json` file
+- Customizable theme (colors/background)
+- Professional experience timeline (optional)
+- Modern UI with Tailwind CSS and shadcn/ui components
+
+## Tech stack
 - Next.js 13 (App Router)
 - React 18 + TypeScript
 - Tailwind CSS
 - shadcn/ui + Radix UI
 - Lucide Icons
 
-## Pré-requisitos
-- Node.js 18+ (recomendado)
-- npm 9+ ou pnpm/yarn
+## Requirements
+- Node.js 18+ (recommended)
+- npm 9+ or pnpm/yarn
 
-## Instalação e execução (desenvolvimento)
+## Install & run (development)
 ```bash
-# Instalar dependências
+# Install dependencies
 npm install
 
-# Rodar em desenvolvimento
+# Run in development
 npm run dev
 
-# Acesse
+# Open
 http://localhost:3000
 ```
 
-Na página inicial, informe um username do GitHub (ex.: `octocat`) para gerar o portfólio em tempo real.
+On the home page, enter a GitHub username (e.g. `octocat`) to generate the portfolio in real time.
 
-## Scripts disponíveis
-- `npm run dev` — inicia o servidor de desenvolvimento
-- `npm run build` — build de produção
-- `npm run start` — inicia o servidor após o build
-- `npm run lint` — executa o linter
+## Available scripts
+- `npm run dev` — starts the dev server
+- `npm run build` — production build
+- `npm run start` — starts the server after building
+- `npm run lint` — runs the linter
 
-## Rotas
-- `/` — Landing page com formulário para digitar o username
-- `/:username` — Página do portfólio gerada a partir do perfil do GitHub
+## Routes
+- `/` — landing page with a form to type the username
+- `/:username` — the portfolio page generated from that GitHub profile
 
-## Personalização (repositório config)
-Você pode personalizar o portfólio criando no seu GitHub um repositório público chamado `config` contendo um arquivo `portfolio.json` na raiz:
+## Customization (config repo)
+You can customize the portfolio by creating a **public** GitHub repo named `config` with a `portfolio.json` file at its root:
 
-Caminho buscado: `https://api.github.com/repos/<username>/config/contents/portfolio.json`
+Path fetched: `https://api.github.com/repos/<username>/config/contents/portfolio.json`
 
-Exemplo de `portfolio.json`:
+Example `portfolio.json`:
 ```json
 {
   "theme": {
@@ -61,65 +65,65 @@ Exemplo de `portfolio.json`:
     "textColor": "#1E293B"
   },
   "sections": {
-    "about": "Desenvolvedor apaixonado por...",
+    "about": "Developer passionate about...",
     "skills": ["JavaScript", "React", "Node.js"],
     "featured": ["repo1", "repo2", "repo3"],
     "experience": [
       {
-        "title": "Desenvolvedor Frontend",
-        "company": "Empresa X",
-        "period": "2022 — Atual",
-        "summary": "Atuação em desenvolvimento de interfaces e design system.",
+        "title": "Frontend Developer",
+        "company": "Company X",
+        "period": "2022 — Present",
+        "summary": "Worked on UI development and the design system.",
         "highlights": [
           "React + TypeScript",
-          "Integração com APIs",
-          "Performance e acessibilidade"
+          "API integration",
+          "Performance and accessibility"
         ]
       }
     ]
   },
   "social": {
-    "linkedin": "seu-usuario",
-    "website": "https://seusite.com",
-    "email": "voce@exemplo.com"
+    "linkedin": "your-username",
+    "website": "https://yoursite.com",
+    "email": "you@example.com"
   }
 }
 ```
 
-Campos suportados:
-- `theme.primaryColor` — cor de destaque (links, ícones)
-- `theme.backgroundColor` — cor de fundo da página
-- `theme.textColor` — cor de texto (opcional)
-- `sections.about` — texto de apresentação (sobre)
-- `sections.skills` — lista de habilidades exibidas como badges
-- `sections.featured` — nomes dos repositórios a destacar (case-sensitive)
-- `sections.experience` — lista de experiências para a linha do tempo
-- `social.linkedin` — seu perfil no LinkedIn (apenas usuário)
-- `social.website` — URL do seu site/portfolio
-- `social.email` — e-mail de contato
+Supported fields:
+- `theme.primaryColor` — accent color (links, icons)
+- `theme.backgroundColor` — page background color
+- `theme.textColor` — text color (optional)
+- `sections.about` — short bio / intro text
+- `sections.skills` — skills shown as badges
+- `sections.featured` — repo names to highlight (case-sensitive)
+- `sections.experience` — experience timeline entries
+- `social.linkedin` — your LinkedIn profile (username only)
+- `social.website` — your site/portfolio URL
+- `social.email` — contact email
 
-## Como os repositórios são escolhidos
-- Busca todos os repositórios públicos do usuário via `GET /users/:username/repos?per_page=100` (paginado)
-- Exclui repositórios chamados `config`, `readme` ou com o mesmo nome do usuário
-- Ordena os projetos por número de stars (maior para menor)
-- Exibe até 6 projetos em destaque; se `sections.featured` existir, usa exatamente os nomes listados
-- Mostra tópicos do repositório (quando existirem) e métricas (stars/forks)
-- Calcula as principais tecnologias a partir do campo `language` dos repositórios
-- "Stars Total" soma as stars de **todos** os repositórios públicos do usuário (não só os exibidos)
+## How repos are chosen
+- Fetches all public repos for the user via `GET /users/:username/repos?per_page=100` (paginated)
+- Excludes repos named `config`, `readme`, or matching the username
+- Sorts projects by star count (highest first)
+- Shows up to 6 featured projects; if `sections.featured` is set, uses exactly those names
+- Shows repo topics (when present) and metrics (stars/forks)
+- Computes top technologies from the repos' `language` field
+- "Total Stars" sums stars across **all** of the user's public repos (not just the ones shown)
 
-Observação: repositórios cujo nome contenha "fork" são filtrados.
+Note: repos with "fork" in the name are filtered out.
 
-## Limites da API do GitHub
-- O projeto utiliza a API pública sem autenticação por padrão (60 requisições/hora por IP)
-- Em uso intenso, você pode atingir rate limit; considere adicionar autenticação no fetch (não implementado aqui por padrão)
+## GitHub API limits
+- The project uses the public API without authentication by default (60 requests/hour per IP)
+- Under heavy use you may hit the rate limit; consider adding authentication to the fetch (not implemented here by default)
 
-## Build e produção
+## Build & production
 ```bash
 npm run build
 npm run start
 ```
 
-## Créditos
+## Credits
 - [shadcn/ui](https://ui.shadcn.com/)
 - [Radix UI](https://www.radix-ui.com/)
 - [Lucide Icons](https://lucide.dev/)

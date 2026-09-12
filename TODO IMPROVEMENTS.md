@@ -1,8 +1,23 @@
 # TODO IMPROVEMENTS
 
-> Last updated: 2026-08-14
+> Last updated: 2026-09-12
 
 ## Pending Changes
+
+### No test infrastructure exists for the shipped data-fetching/filtering logic
+- **Category:** Test
+- **Source:** Repo sweep (2026-09-12) — no `vitest`/`jest`/`@testing-library/*` in `package.json`, no `*.test.ts(x)` files anywhere, CI (`ci.yml`) only runs lint/typecheck/build.
+- **What:** `app/[username]/page.tsx`'s `fetchUserData` contains real, non-trivial shipped logic with no coverage: repo filtering (excludes `config`/`readme`/own-username repos and anything with "fork" in the name), sorting (templates last, then by stars), total-star aggregation across paginated results, and the 403/429 vs. 404 branch in the GitHub API error handling. This logic currently has zero automated regression protection.
+- **Where:** `app/[username]/page.tsx:123-210` (`fetchUserData`, repo filter/sort pipeline)
+- **Why:** These are pure-enough branches (filter/sort predicates, status-code branching) that would extract cleanly into testable units, but doing so means introducing a test runner (e.g. Vitest) as a new dependency — out of scope for a drive-by pass that was asked not to add dependencies.
+- **Risk:** None to ship risk; only effort/scope (new devDependency + initial test setup).
+- **Effort:** Medium (add Vitest, extract filter/sort into a pure helper, write ~5-8 unit cases, wire into CI).
+
+## Applied (2026-09-12)
+- `README.md`, `README.pt.md` — Fixed stale "Next.js 13 (App Router)" tech-stack line; `package.json` has been on Next.js 15 since commit `9f12dbe`.
+- `CONTRIBUTING.md` — Fixed stale clone instructions (`brenoalvim/portfolioGenerator`) left over from before the repo rename; now matches the actual `git remote` (`obrenoalvim/github-portfolio-generator`).
+- `app/page.tsx` — Added `aria-label="Nome de usuário do GitHub"` to the username `<Input>`, which previously relied on a placeholder alone (not an accessible name) for its only form control.
+- `app/page.tsx` — Wrapped the username in `encodeURIComponent()` before `router.push` so a username containing spaces or other URL-unsafe characters doesn't produce a broken route.
 
 ### Dependency freshness — several packages are one or more majors behind
 - **Category:** Dependency

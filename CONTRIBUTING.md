@@ -5,8 +5,8 @@ Contributions are welcome! Here's how to get started.
 ## Setup
 
 ```bash
-git clone https://github.com/brenoalvim/portfolioGenerator.git
-cd portfolioGenerator
+git clone https://github.com/obrenoalvim/github-portfolio-generator.git
+cd github-portfolio-generator
 npm install
 npm run dev
 ```

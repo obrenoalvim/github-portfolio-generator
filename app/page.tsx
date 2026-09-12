@@ -13,7 +13,7 @@ export default function Home() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (username.trim()) {
-      router.push(`/${username.trim()}`);
+      router.push(`/${encodeURIComponent(username.trim())}`);
     }
   };
 
@@ -69,6 +69,7 @@ export default function Home() {
                         autoFocus
                         type="text"
                         placeholder="octocat"
+                        aria-label="Nome de usuário do GitHub"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         className="h-auto flex-1 border-0 bg-transparent px-0 py-0 font-mono text-base text-foreground shadow-none placeholder:text-muted-foreground/40 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"

@@ -17,7 +17,7 @@ Transforme seu perfil do GitHub em um portfólio profissional e personalizável.
 - UI moderna com Tailwind CSS e componentes shadcn/ui
 
 ## Tecnologias
-- Next.js 13 (App Router)
+- Next.js 15 (App Router)
 - React 18 + TypeScript
 - Tailwind CSS
 - shadcn/ui + Radix UI

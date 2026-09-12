@@ -17,7 +17,7 @@ Turns any GitHub profile into a polished, ready-to-share portfolio website. This
 - Modern UI with Tailwind CSS and shadcn/ui components
 
 ## Tech stack
-- Next.js 13 (App Router)
+- Next.js 15 (App Router)
 - React 18 + TypeScript
 - Tailwind CSS
 - shadcn/ui + Radix UI

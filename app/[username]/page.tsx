@@ -140,16 +140,20 @@ export default function UsernamePage() {
 
       // Repositórios (todas as páginas, para stars total e ordenação corretas)
       let allRepos: Repository[] = [];
-      let page = 1;
-      while (true) {
-        const reposResponse = await fetch(
-          `https://api.github.com/users/${uname}/repos?per_page=100&page=${page}`
-        );
-        if (!reposResponse.ok) break;
-        const pageData: Repository[] = await reposResponse.json();
-        allRepos = allRepos.concat(pageData);
-        if (pageData.length < 100) break;
-        page++;
+      try {
+        let page = 1;
+        while (true) {
+          const reposResponse = await fetch(
+            `https://api.github.com/users/${uname}/repos?per_page=100&page=${page}`
+          );
+          if (!reposResponse.ok) break;
+          const pageData: Repository[] = await reposResponse.json();
+          allRepos = allRepos.concat(pageData);
+          if (pageData.length < 100) break;
+          page++;
+        }
+      } catch {
+        // Repositórios são melhor-esforço; perfil principal já carregado não deve ser descartado
       }
 
       setTotalStars(allRepos.reduce((sum, repo) => sum + repo.stargazers_count, 0));

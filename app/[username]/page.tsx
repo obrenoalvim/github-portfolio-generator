@@ -190,8 +190,9 @@ export default function UsernamePage() {
             setConfig(configContent);
           }
         }
-      } catch {
-        // Config é opcional
+      } catch (configErr) {
+        // Config é opcional, mas um portfolio.json malformado deve ficar visível no console
+        console.warn('portfolio.json inválido ou inacessível:', configErr);
       }
 
       // LinkedIn detectado via Social accounts do GitHub (opcional)

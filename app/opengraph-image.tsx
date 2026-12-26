@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'GitHub Portfolio Generator — Crie seu portfólio em segundos';
+export const alt = 'GitHub Portfolio Generator: crie seu portfólio em segundos';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

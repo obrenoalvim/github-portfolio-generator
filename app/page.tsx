@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { toUsername } from '@/lib/portfolio';
 import { Code, Star, GitFork, GitCommitHorizontal } from 'lucide-react';
 
 export default function Home() {
@@ -12,8 +13,9 @@ export default function Home() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (username.trim()) {
-      router.push(`/${encodeURIComponent(username.trim())}`);
+    const uname = toUsername(username);
+    if (uname) {
+      router.push(`/${encodeURIComponent(uname)}`);
     }
   };
 
@@ -87,7 +89,7 @@ export default function Home() {
                   >
                     exemplo: octocat
                   </button>
-                  <Button type="submit" size="sm" className="font-mono" disabled={!username.trim()}>
+                  <Button type="submit" size="sm" className="font-mono" disabled={!toUsername(username)}>
                     gerar portfólio ↵
                   </Button>
                 </div>
@@ -139,7 +141,7 @@ export default function Home() {
                   <span className="font-mono text-xs text-muted-foreground">{file}</span>
                 </div>
                 <div className="p-4 space-y-2">
-                  <h3 className="font-display font-semibold text-foreground text-sm">{title}</h3>
+                  <h2 className="font-display font-semibold text-foreground text-sm">{title}</h2>
                   <div className="font-mono text-[13px] leading-relaxed space-y-0.5">
                     {lines.map((l) => (
                       <p key={l} className="diff-add">+ {l}</p>
@@ -184,7 +186,7 @@ export default function Home() {
                     <p className="font-mono text-xs text-muted-foreground">
                       <span className="diff-add">{step.hash}</span>
                     </p>
-                    <h3 className="font-display font-semibold text-foreground">{step.title}</h3>
+                    <h2 className="font-display font-semibold text-foreground">{step.title}</h2>
                     <p className="text-muted-foreground text-sm mt-0.5">{step.desc}</p>
                   </div>
                 </li>

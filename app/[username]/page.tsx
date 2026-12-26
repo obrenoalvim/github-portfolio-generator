@@ -26,6 +26,16 @@ import {
   FolderGit2,
 } from 'lucide-react';
 import ExperienceTimeline from '@/components/ExperienceTimeline';
+import {
+  listProjects,
+  parseConfig,
+  pickFeatured,
+  toLinkedinUrl,
+  toReadableColor,
+  toWebUrl,
+  type Config,
+  type Repository,
+} from '@/lib/portfolio';
 
 interface GitHubUser {
   login: string;
@@ -41,48 +51,6 @@ interface GitHubUser {
   created_at: string;
   html_url: string;
   email: string;
-}
-
-interface Repository {
-  id: number;
-  name: string;
-  description: string;
-  html_url: string;
-  homepage: string | null;
-  language: string;
-  stargazers_count: number;
-  forks_count: number;
-  created_at: string;
-  updated_at: string;
-  topics: string[];
-  is_template: boolean;
-}
-
-interface ExperienceItem {
-  title: string;
-  company: string;
-  period: string;
-  summary?: string;
-  highlights?: string[];
-}
-
-interface Config {
-  theme?: {
-    primaryColor?: string;
-    backgroundColor?: string;
-    textColor?: string;
-  };
-  sections?: {
-    about?: string;
-    skills?: string[];
-    featured?: string[];
-    experience?: ExperienceItem[];
-  };
-  social?: {
-    linkedin?: string;
-    website?: string;
-    email?: string;
-  };
 }
 
 // Cores oficiais aproximadas do GitHub Linguist, usadas no indicador de linguagem
@@ -107,6 +75,54 @@ const LANGUAGE_COLORS: Record<string, string> = {
   Dart: '#00B4AB',
 };
 
+async function fetchRepositories(
+  uname: string
+): Promise<{ items: Repository[]; complete: boolean }> {
+  const items: Repository[] = [];
+  try {
+    for (let page = 1; ; page++) {
+      const response = await fetch(
+        `https://api.github.com/users/${uname}/repos?per_page=100&page=${page}`
+      );
+      if (!response.ok) return { items, complete: false };
+      const pageData: Repository[] = await response.json();
+      items.push(...pageData);
+      if (pageData.length < 100) return { items, complete: true };
+    }
+  } catch {
+    return { items, complete: false };
+  }
+}
+
+async function fetchConfig(uname: string): Promise<Config> {
+  try {
+    const response = await fetch(
+      `https://api.github.com/repos/${uname}/config/contents/portfolio.json`
+    );
+    if (response.ok) {
+      const { content } = await response.json();
+      const binary = Uint8Array.from(atob(String(content || '').replace(/\n/g, '')), (c) =>
+        c.charCodeAt(0)
+      );
+      return parseConfig(JSON.parse(new TextDecoder('utf-8').decode(binary)));
+    }
+  } catch (err) {
+    console.warn('portfolio.json inválido ou inacessível:', err);
+  }
+  return parseConfig(null);
+}
+
+async function fetchLinkedin(uname: string): Promise<string | undefined> {
+  try {
+    const response = await fetch(`https://api.github.com/users/${uname}/social_accounts`);
+    if (!response.ok) return undefined;
+    const accounts: { provider: string; url: string }[] = await response.json();
+    return accounts.find((account) => account.provider === 'linkedin')?.url;
+  } catch {
+    return undefined;
+  }
+}
+
 export default function UsernamePage() {
   const router = useRouter();
   const params = useParams<{ username: string }>();
@@ -114,7 +130,7 @@ export default function UsernamePage() {
 
   const [user, setUser] = useState<GitHubUser | null>(null);
   const [repositories, setRepositories] = useState<Repository[]>([]);
-  const [totalStars, setTotalStars] = useState<number>(0);
+  const [reposComplete, setReposComplete] = useState<boolean>(true);
   const [config, setConfig] = useState<Config | null>(null);
   const [autoLinkedin, setAutoLinkedin] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(true);
@@ -125,88 +141,38 @@ export default function UsernamePage() {
       setLoading(true);
       setError(null);
 
-      // Perfil
-      const userResponse = await fetch(`https://api.github.com/users/${uname}`);
+      let userResponse: Response;
+      try {
+        userResponse = await fetch(`https://api.github.com/users/${uname}`);
+      } catch {
+        throw new Error('Sem resposta do GitHub. Confira sua conexão e tente novamente.');
+      }
+      if (userResponse.status === 404) {
+        throw new Error(
+          'Usuário não encontrado. Verifique se o nome está correto e se o perfil é público.'
+        );
+      }
+      if (userResponse.status === 403 || userResponse.status === 429) {
+        throw new Error(
+          'Limite de requisições da API do GitHub atingido. O limite é por hora: tente novamente mais tarde.'
+        );
+      }
       if (!userResponse.ok) {
-        if (userResponse.status === 403 || userResponse.status === 429) {
-          throw new Error(
-            'Limite de requisições da API do GitHub atingido. Tente novamente em alguns minutos.'
-          );
-        }
-        throw new Error('Usuário não encontrado');
+        throw new Error('O GitHub não respondeu como esperado. Tente novamente em alguns minutos.');
       }
       const userData: GitHubUser = await userResponse.json();
+
+      const [repos, userConfig, linkedin] = await Promise.all([
+        fetchRepositories(uname),
+        fetchConfig(uname),
+        fetchLinkedin(uname),
+      ]);
+
       setUser(userData);
-
-      // Repositórios (todas as páginas, para stars total e ordenação corretas)
-      let allRepos: Repository[] = [];
-      try {
-        let page = 1;
-        while (true) {
-          const reposResponse = await fetch(
-            `https://api.github.com/users/${uname}/repos?per_page=100&page=${page}`
-          );
-          if (!reposResponse.ok) break;
-          const pageData: Repository[] = await reposResponse.json();
-          allRepos = allRepos.concat(pageData);
-          if (pageData.length < 100) break;
-          page++;
-        }
-      } catch {
-        // Repositórios são melhor-esforço; perfil principal já carregado não deve ser descartado
-      }
-
-      setTotalStars(allRepos.reduce((sum, repo) => sum + repo.stargazers_count, 0));
-
-      const unameLower = String(uname).toLowerCase();
-      const filteredRepos = allRepos
-        .filter((repo) => !repo.name.toLowerCase().includes('fork'))
-        .filter((repo) => {
-          const repoNameLower = repo.name.toLowerCase();
-          return (
-            repoNameLower !== 'config' &&
-            repoNameLower !== 'readme' &&
-            repoNameLower !== unameLower
-          );
-        })
-        .sort((a, b) => {
-          if (a.is_template !== b.is_template) return a.is_template ? 1 : -1;
-          return b.stargazers_count - a.stargazers_count;
-        });
-      setRepositories(filteredRepos);
-
-      // Config opcional
-      try {
-        const configResponse = await fetch(
-          `https://api.github.com/repos/${uname}/config/contents/portfolio.json`
-        );
-        if (configResponse.ok) {
-          const configData = await configResponse.json();
-          const base64 = String(configData.content || '').replace(/\n/g, '');
-          if (base64) {
-            const binary = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-            const text = new TextDecoder('utf-8').decode(binary);
-            const configContent: Config = JSON.parse(text);
-            setConfig(configContent);
-          }
-        }
-      } catch (configErr) {
-        // Config é opcional, mas um portfolio.json malformado deve ficar visível no console
-        console.warn('portfolio.json inválido ou inacessível:', configErr);
-      }
-
-      // LinkedIn detectado via Social accounts do GitHub (opcional)
-      try {
-        const socialResponse = await fetch(
-          `https://api.github.com/users/${uname}/social_accounts`
-        );
-        if (socialResponse.ok) {
-          const socialAccounts: { provider: string; url: string }[] = await socialResponse.json();
-          setAutoLinkedin(socialAccounts.find((a) => a.provider === 'linkedin')?.url);
-        }
-      } catch {
-        // Social accounts é opcional
-      }
+      setRepositories(repos.items);
+      setReposComplete(repos.complete);
+      setConfig(userConfig);
+      setAutoLinkedin(linkedin);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao carregar dados');
     } finally {
@@ -226,18 +192,18 @@ export default function UsernamePage() {
     return <ErrorState error={error} onBack={() => router.push('/')} />;
   }
 
-  const theme = config?.theme || {};
-  const primaryColor = theme.primaryColor || '#3B82F6';
+  const primaryColor = toReadableColor(config?.primaryColor || '#3B82F6');
+  const about = config?.about || user.bio;
 
-  const linkedinUrl = config?.social?.linkedin
-    ? `https://linkedin.com/in/${config.social.linkedin}`
-    : autoLinkedin;
+  const linkedinUrl = toLinkedinUrl(config?.linkedin) || autoLinkedin;
+  const websiteUrl = toWebUrl(config?.website) || toWebUrl(user.blog);
+  const email = config?.email || user.email;
 
-  const featuredRepos = config?.sections?.featured && config.sections
-    ? repositories.filter((repo) => config.sections!.featured?.includes(repo.name))
-    : repositories.slice(0, 6);
+  const totalStars = repositories.reduce((sum, repo) => sum + repo.stargazers_count, 0);
+  const projects = listProjects(repositories, user.login);
+  const featuredRepos = pickFeatured(repositories, projects, config?.featured);
 
-  const topLanguages = repositories
+  const topLanguages = projects
     .filter((repo) => !!repo.language)
     .reduce<Record<string, number>>((acc, repo) => {
       const lang = repo.language as string;
@@ -291,9 +257,9 @@ export default function UsernamePage() {
 
                 <p className="font-mono text-sm text-muted-foreground mb-4">@{user.login}</p>
 
-                {user.bio && (
+                {about && (
                   <p className="text-foreground/80 mb-6 leading-relaxed text-sm">
-                    {config?.sections?.about || user.bio}
+                    {about}
                   </p>
                 )}
 
@@ -336,18 +302,18 @@ export default function UsernamePage() {
                     </Button>
                   )}
 
-                  {(config?.social?.website || user.blog) && (
+                  {websiteUrl && (
                     <Button variant="outline" size="sm" asChild>
-                      <a href={config?.social?.website || user.blog} target="_blank" rel="noopener noreferrer">
+                      <a href={websiteUrl} target="_blank" rel="noopener noreferrer">
                         <Globe className="h-4 w-4 mr-2" />
                         Website
                       </a>
                     </Button>
                   )}
 
-                  {(config?.social?.email || user.email) && (
+                  {email && (
                     <Button variant="outline" size="sm" asChild>
-                      <a href={`mailto:${config?.social?.email || user.email}`}>
+                      <a href={`mailto:${email}`}>
                         <Mail className="h-4 w-4 mr-2" />
                         Email
                       </a>
@@ -380,7 +346,7 @@ export default function UsernamePage() {
 
                 <div className="flex flex-col items-center text-center px-2">
                   <div className="text-xl font-bold" style={{ color: primaryColor }}>
-                    {totalStars}
+                    {reposComplete ? totalStars : '?'}
                   </div>
                   <div className="text-[11px] text-muted-foreground mt-1">stars</div>
                 </div>
@@ -395,8 +361,8 @@ export default function UsernamePage() {
               </div>
               <div className="p-4">
                 <div className="flex flex-wrap gap-2">
-                  {config?.sections?.skills ? (
-                    config.sections.skills.map((skill) => (
+                  {config?.skills ? (
+                    config.skills.map((skill) => (
                       <Badge key={skill} variant="secondary" className="font-mono text-xs py-1 px-2.5">
                         {skill}
                       </Badge>
@@ -420,7 +386,7 @@ export default function UsernamePage() {
           <div className="lg:col-span-2 space-y-8">
             {/* Linha do tempo de experiência no topo da coluna direita */}
             <ExperienceTimeline
-              experiences={config?.sections?.experience || []}
+              experiences={config?.experience || []}
               primaryColor={primaryColor}
             />
           </div>
@@ -436,101 +402,112 @@ export default function UsernamePage() {
             <span>Projetos em Destaque</span>
           </h2>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {featuredRepos.map((repo) => (
-              <Card
-                key={repo.id}
-                className="border-border bg-card shadow-none hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40 transition-all duration-200 overflow-hidden p-0"
-              >
-                <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2">
-                  <FolderGit2 className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />
-                  <span className="font-mono text-xs text-muted-foreground truncate">
-                    ~/{user.login}/{repo.name}
-                  </span>
-                </div>
+          {(!reposComplete || featuredRepos.length === 0) && (
+            <p role="status" className="mb-6 font-mono text-sm text-muted-foreground">
+              {reposComplete
+                ? 'Nenhum projeto público para mostrar.'
+                : 'O GitHub não entregou a lista completa de repositórios. Recarregue a página mais tarde.'}
+            </p>
+          )}
 
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="text-base font-mono line-clamp-1">
-                      {repo.name}
-                    </CardTitle>
-                    <div className="flex items-center gap-1 shrink-0">
-                      {repo.homepage && !repo.homepage.includes('github.com') && (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {featuredRepos.map((repo) => {
+              const homepageUrl = toWebUrl(repo.homepage);
+              return (
+                <Card
+                  key={repo.id}
+                  className="border-border bg-card shadow-none hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40 transition-all duration-200 overflow-hidden p-0"
+                >
+                  <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2">
+                    <FolderGit2 className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />
+                    <span className="font-mono text-xs text-muted-foreground truncate">
+                      ~/{user.login}/{repo.name}
+                    </span>
+                  </div>
+
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <CardTitle className="text-base font-mono line-clamp-1">
+                        {repo.name}
+                      </CardTitle>
+                      <div className="flex items-center gap-1 shrink-0">
+                        {homepageUrl && !homepageUrl.includes('github.com') && (
+                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0" asChild>
+                            <a
+                              href={homepageUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Abrir site de ${repo.name}`}
+                            >
+                              <Globe className="h-3.5 w-3.5" />
+                            </a>
+                          </Button>
+                        )}
                         <Button variant="ghost" size="sm" className="h-7 w-7 p-0" asChild>
                           <a
-                            href={repo.homepage}
+                            href={repo.html_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label={`Abrir site de ${repo.name}`}
+                            aria-label={`Abrir ${repo.name} no GitHub`}
                           >
-                            <Globe className="h-3.5 w-3.5" />
+                            <ExternalLink className="h-3.5 w-3.5" />
                           </a>
                         </Button>
-                      )}
-                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0" asChild>
-                        <a
-                          href={repo.html_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Abrir ${repo.name} no GitHub`}
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </a>
-                      </Button>
-                    </div>
-                  </div>
-                  {repo.description && (
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {repo.description}
-                    </p>
-                  )}
-                </CardHeader>
-
-                <CardContent className="pt-0">
-                  <div className="space-y-3">
-                    {/* Topics */}
-                    {repo.topics.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {repo.topics.slice(0, 3).map((topic) => (
-                          <Badge key={topic} variant="outline" className="font-mono text-[10px] border-border">
-                            {topic}
-                          </Badge>
-                        ))}
                       </div>
+                    </div>
+                    {repo.description && (
+                      <p className="text-sm text-muted-foreground line-clamp-2">
+                        {repo.description}
+                      </p>
                     )}
+                  </CardHeader>
 
-                    {/* Stats and Language */}
-                    <div className="flex items-center justify-between text-xs text-muted-foreground font-mono pt-1 border-t border-border">
-                      <div className="flex items-center space-x-4 pt-3">
-                        {repo.language && (
-                          <span className="flex items-center space-x-1.5">
-                            <div
-                              className="w-2.5 h-2.5 rounded-full"
-                              style={{ backgroundColor: LANGUAGE_COLORS[repo.language] || primaryColor }}
-                            />
-                            <span>{repo.language}</span>
+                  <CardContent className="pt-0">
+                    <div className="space-y-3">
+                      {/* Topics */}
+                      {repo.topics.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {repo.topics.slice(0, 3).map((topic) => (
+                            <Badge key={topic} variant="outline" className="font-mono text-[10px] border-border">
+                              {topic}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Stats and Language */}
+                      <div className="flex items-center justify-between text-xs text-muted-foreground font-mono pt-1 border-t border-border">
+                        <div className="flex items-center space-x-4 pt-3">
+                          {repo.language && (
+                            <span className="flex items-center space-x-1.5">
+                              <div
+                                className="w-2.5 h-2.5 rounded-full"
+                                style={{ backgroundColor: LANGUAGE_COLORS[repo.language] || primaryColor }}
+                              />
+                              <span>{repo.language}</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center space-x-3 pt-3">
+                          <span className="flex items-center space-x-1">
+                            <Star className="h-3 w-3" />
+                            <span>{repo.stargazers_count}</span>
                           </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center space-x-3 pt-3">
-                        <span className="flex items-center space-x-1">
-                          <Star className="h-3 w-3" />
-                          <span>{repo.stargazers_count}</span>
-                        </span>
-                        <span className="flex items-center space-x-1">
-                          <GitFork className="h-3 w-3" />
-                          <span>{repo.forks_count}</span>
-                        </span>
+                          <span className="flex items-center space-x-1">
+                            <GitFork className="h-3 w-3" />
+                            <span>{repo.forks_count}</span>
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
 
-          {repositories.length > 6 && (
+          {projects.length > 6 && (
             <div className="text-center mt-8">
               <Button variant="outline" asChild className="font-mono">
                 <a href={user.html_url} target="_blank" rel="noopener noreferrer">
@@ -657,20 +634,16 @@ function ErrorState({ error, onBack }: { error: string | null; onBack: () => voi
           </div>
           <div className="p-5 space-y-2">
             <p className="diff-remove">- fetch(usuário) falhou</p>
-            <p className="text-muted-foreground">{error || 'Não foi possível carregar o perfil do GitHub'}</p>
+            <p role="alert" className="text-muted-foreground">
+              {error || 'Não foi possível carregar o perfil do GitHub'}
+            </p>
           </div>
         </div>
 
-        <div className="space-y-3">
-          <Button onClick={onBack} className="w-full font-mono">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            cd ~/
-          </Button>
-
-          <p className="text-sm text-muted-foreground">
-            Verifique se o nome de usuário está correto e se o perfil é público
-          </p>
-        </div>
+        <Button onClick={onBack} className="w-full font-mono">
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          cd ~/
+        </Button>
       </div>
     </div>
   );

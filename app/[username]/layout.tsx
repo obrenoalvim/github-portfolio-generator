@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { toJsonLd, toWebUrl } from '@/lib/portfolio';
 
 interface GitHubUserMeta {
   name?: string;
@@ -42,7 +43,7 @@ export async function generateMetadata({
 
   const displayName = data.name || data.login || uname;
   const description = data.bio
-    ? `${data.bio} — Portfólio de ${displayName} no GitHub`
+    ? `${data.bio} | Portfólio de ${displayName} no GitHub`
     : `Portfólio profissional de ${displayName}: projetos open source, habilidades e contribuições no GitHub.`;
 
   return {
@@ -53,7 +54,7 @@ export async function generateMetadata({
     },
     openGraph: {
       type: 'profile',
-      title: `${displayName} — Portfólio GitHub`,
+      title: `${displayName} | Portfólio GitHub`,
       description,
       url: `/${uname}`,
       images: data.avatar_url
@@ -62,7 +63,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${displayName} — Portfólio GitHub`,
+      title: `${displayName} | Portfólio GitHub`,
       description,
       images: data.avatar_url ? [data.avatar_url] : undefined,
     },
@@ -97,7 +98,7 @@ export default async function UsernameLayout({
       url: data?.html_url || `https://github.com/${uname}`,
       sameAs: [
         data?.html_url || `https://github.com/${uname}`,
-        data?.blog || undefined,
+        toWebUrl(data?.blog),
       ].filter(Boolean),
       worksFor: data?.company
         ? { '@type': 'Organization', name: data.company }
@@ -121,11 +122,11 @@ export default async function UsernameLayout({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbJsonLd) }}
       />
       {children}
     </>

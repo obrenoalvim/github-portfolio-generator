@@ -64,6 +64,7 @@ Na página inicial, informe um username do GitHub (ex.: `octocat`) para gerar o 
 - `npm run build`: build de produção
 - `npm run start`: inicia o servidor após o build
 - `npm run lint`: executa o linter
+- `npm test`: executa os testes
 
 ## Rotas
 - `/`: Landing page com formulário para digitar o username
@@ -114,9 +115,9 @@ Campos suportados:
 - `theme.textColor`: cor de texto (opcional)
 - `sections.about`: texto de apresentação (sobre)
 - `sections.skills`: lista de habilidades exibidas como badges
-- `sections.featured`: nomes dos repositórios a destacar (case-sensitive)
+- `sections.featured`: nomes dos repositórios a destacar (diferencia maiúsculas), na ordem em que você escrever
 - `sections.experience`: lista de experiências para a linha do tempo
-- `social.linkedin`: seu perfil no LinkedIn (apenas usuário)
+- `social.linkedin`: seu usuário ou o endereço do seu perfil no LinkedIn
 - `social.website`: URL do seu site/portfolio
 - `social.email`: e-mail de contato
 

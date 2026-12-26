@@ -1,17 +1,26 @@
 # TODO IMPROVEMENTS
 
-> Last updated: 2026-09-12
+> Last updated: 2026-12-25
 
 ## Pending Changes
 
-### No test infrastructure exists for the shipped data-fetching/filtering logic
-- **Category:** Test
-- **Source:** Repo sweep (2026-09-12) — no `vitest`/`jest`/`@testing-library/*` in `package.json`, no `*.test.ts(x)` files anywhere, CI (`ci.yml`) only runs lint/typecheck/build.
-- **What:** `app/[username]/page.tsx`'s `fetchUserData` contains real, non-trivial shipped logic with no coverage: repo filtering (excludes `config`/`readme`/own-username repos and anything with "fork" in the name), sorting (templates last, then by stars), total-star aggregation across paginated results, and the 403/429 vs. 404 branch in the GitHub API error handling. This logic currently has zero automated regression protection.
-- **Where:** `app/[username]/page.tsx:123-210` (`fetchUserData`, repo filter/sort pipeline)
-- **Why:** These are pure-enough branches (filter/sort predicates, status-code branching) that would extract cleanly into testable units, but doing so means introducing a test runner (e.g. Vitest) as a new dependency — out of scope for a drive-by pass that was asked not to add dependencies.
-- **Risk:** None to ship risk; only effort/scope (new devDependency + initial test setup).
-- **Effort:** Medium (add Vitest, extract filter/sort into a pure helper, write ~5-8 unit cases, wire into CI).
+### `backgroundColor` and `textColor` are documented but do nothing
+- **Category:** UI-UX
+- **Flagged by:** PO, UX
+- **What:** Either apply both colors to the portfolio page or remove them from the docs and examples.
+- **Where:** `app/[username]/page.tsx`, `app/page.tsx` (example), `README.md`, `README.pt.md`, `public/llms.txt`
+- **Why:** Since the dark terminal redesign the page ignores both fields, so people fill them in and see no change.
+- **Risk:** Applying them affects cards, borders and secondary text, which were drawn for a dark page. Existing configs with a light background would change look at once.
+- **Effort:** Low to remove, Medium to apply
+
+### Real forks are listed as the user's own projects
+- **Category:** Feature
+- **Flagged by:** PO, PM
+- **What:** Use the API's `fork` field to leave forks out of the projects and languages, instead of matching "fork" in the name.
+- **Where:** `lib/portfolio.ts` (`listProjects`), READMEs
+- **Why:** A fork named `hydra` shows up as the user's project, while an original repo named `forklift` is hidden.
+- **Risk:** It changes documented behavior. People who maintain a fork would need to list it in `sections.featured`.
+- **Effort:** Low
 
 ## Applied (2026-09-12)
 - `README.md`, `README.pt.md` — Fixed stale "Next.js 13 (App Router)" tech-stack line; `package.json` has been on Next.js 15 since commit `9f12dbe`.

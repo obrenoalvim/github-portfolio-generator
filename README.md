@@ -64,6 +64,7 @@ On the home page, enter a GitHub username (e.g. `octocat`) to generate the portf
 - `npm run build`: production build
 - `npm run start`: starts the server after building
 - `npm run lint`: runs the linter
+- `npm test`: runs the tests
 
 ## Routes
 - `/`: landing page with a form to type the username
@@ -114,9 +115,9 @@ Supported fields:
 - `theme.textColor`: text color (optional)
 - `sections.about`: short bio / intro text
 - `sections.skills`: skills shown as badges
-- `sections.featured`: repo names to highlight (case-sensitive)
+- `sections.featured`: repo names to highlight (case-sensitive), in the order you write them
 - `sections.experience`: experience timeline entries
-- `social.linkedin`: your LinkedIn profile (username only)
+- `social.linkedin`: your LinkedIn username or profile address
 - `social.website`: your site/portfolio URL
 - `social.email`: contact email
 

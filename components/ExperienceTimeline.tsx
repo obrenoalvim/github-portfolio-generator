@@ -4,13 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Briefcase, GitCommitHorizontal } from 'lucide-react';
 
-export interface ExperienceItem {
-  title: string;
-  company: string;
-  period: string;
-  summary?: string;
-  highlights?: string[];
-}
+import type { ExperienceItem } from '@/lib/portfolio';
 
 export default function ExperienceTimeline({
   experiences,
@@ -49,9 +43,11 @@ export default function ExperienceTimeline({
                     <h3 className="font-display text-base font-semibold text-foreground">
                       {exp.title}
                     </h3>
-                    <div className="mt-1.5">
-                      <Badge variant="secondary" className="font-mono text-xs">{exp.company}</Badge>
-                    </div>
+                    {exp.company && (
+                      <div className="mt-1.5">
+                        <Badge variant="secondary" className="font-mono text-xs">{exp.company}</Badge>
+                      </div>
+                    )}
                   </div>
                   <div className="font-mono text-xs text-muted-foreground whitespace-nowrap">
                     {exp.period}
@@ -59,7 +55,7 @@ export default function ExperienceTimeline({
                 </div>
 
                 {exp.summary && (
-                  <p className="mt-3 text-sm text-foreground/80">{exp.summary}</p>
+                  <p className="mt-3 whitespace-pre-line text-sm text-foreground/80">{exp.summary}</p>
                 )}
 
                 {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (

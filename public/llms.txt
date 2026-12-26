@@ -1,10 +1,12 @@
 # GitHub Portfolio Generator
 
+> A free, open-source web tool that turns any GitHub profile into a portfolio page.
+
 ## What This Is
 
 GitHub Portfolio Generator is a free, open-source web tool that automatically transforms any GitHub profile into a professional portfolio website. Users enter a GitHub username and instantly receive a polished, shareable portfolio page.
 
-The interface uses a dark, developer-terminal visual style: monospace typography, a git-diff green accent color, macOS-style terminal windows, and git-log-style layouts — designed to feel native to the developers it serves.
+The interface uses a dark, developer-terminal visual style: monospace typography, a git-diff green accent color, macOS-style terminal windows, and git-log-style layouts, designed to feel native to the developers it serves.
 
 ## Who It's For
 
@@ -15,10 +17,10 @@ The interface uses a dark, developer-terminal visual style: monospace typography
 
 ## What It Does
 
-1. **Automatic analysis** — Fetches public repositories, languages, stars, forks, and contribution data from the GitHub API
-2. **Instant generation** — Creates a portfolio page at `/<github-username>` in real time
-3. **Customization** — Supports a `portfolio.json` config file in a GitHub repo named `config` to personalize colors, layout, skills, featured projects, experience timeline, and social links
-4. **Always up to date** — Portfolio data is fetched live, so it always reflects the latest GitHub activity
+1. **Automatic analysis**: fetches public repositories, languages, stars, forks, and contribution data from the GitHub API
+2. **Instant generation**: creates a portfolio page at `/<github-username>` in real time
+3. **Customization**: supports a `portfolio.json` config file in a GitHub repo named `config` to personalize colors, layout, skills, featured projects, experience timeline, and social links
+4. **Always up to date**: portfolio data is fetched live, so it always reflects the latest GitHub activity
 
 ## Key Features
 
@@ -72,10 +74,10 @@ Users can create a public GitHub repository named `config` containing a `portfol
 
 ## Important Links
 
-- Homepage / Generator: /
-- Example portfolio: /octocat
-- Source code: https://github.com/obrenoalvim/github-portfolio-generator
+- [Generator](https://githubportifoliogenerator.vercel.app/): type a username and get the page
+- [Example portfolio](https://githubportifoliogenerator.vercel.app/octocat): the page for octocat
+- [Source code](https://github.com/obrenoalvim/github-portfolio-generator): repository and docs
 
 ## License
 
-Open source — free to use and self-host.
+Open source, free to use and self-host.

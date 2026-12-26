@@ -24,7 +24,7 @@ const siteDescription =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'GitHub Portfolio Generator — Crie seu portfólio em segundos',
+    default: 'GitHub Portfolio Generator: crie seu portfólio em segundos',
     template: '%s | GitHub Portfolio Generator',
   },
   description: siteDescription,
@@ -52,12 +52,12 @@ export const metadata: Metadata = {
     locale: 'pt_BR',
     url: '/',
     siteName: 'GitHub Portfolio Generator',
-    title: 'GitHub Portfolio Generator — Crie seu portfólio em segundos',
+    title: 'GitHub Portfolio Generator: crie seu portfólio em segundos',
     description: siteDescription,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'GitHub Portfolio Generator — Crie seu portfólio em segundos',
+    title: 'GitHub Portfolio Generator: crie seu portfólio em segundos',
     description: siteDescription,
   },
   robots: {

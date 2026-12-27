@@ -79,9 +79,7 @@ Example `portfolio.json`:
 ```json
 {
   "theme": {
-    "primaryColor": "#3B82F6",
-    "backgroundColor": "#F8FAFC",
-    "textColor": "#1E293B"
+    "primaryColor": "#3B82F6"
   },
   "sections": {
     "about": "Developer passionate about...",
@@ -111,8 +109,6 @@ Example `portfolio.json`:
 
 Supported fields:
 - `theme.primaryColor`: accent color (links, icons)
-- `theme.backgroundColor`: page background color
-- `theme.textColor`: text color (optional)
 - `sections.about`: short bio / intro text
 - `sections.skills`: skills shown as badges
 - `sections.featured`: repo names to highlight (case-sensitive), in the order you write them
@@ -130,7 +126,7 @@ Supported fields:
 - Computes top technologies from the repos' `language` field
 - "Total Stars" sums stars across **all** of the user's public repos (not just the ones shown)
 
-Note: repos with "fork" in the name are filtered out.
+Note: forks are left out, unless they are listed in `sections.featured`.
 
 ## GitHub API limits
 - The project uses the public API without authentication by default (60 requests/hour per IP)
@@ -158,7 +154,7 @@ No. It reads public data from the GitHub API without authentication, which allow
 Create a public repo named `config` with a `portfolio.json` file at its root. See [Customization](#customization-config-repo). My own example lives in [obrenoalvim/config](https://github.com/obrenoalvim/config).
 
 **Why is one of my repositories missing?**
-Repos named `config`, `readme` or matching your username are excluded, and so are repos with "fork" in the name. It shows up to 6 projects, sorted by stars, unless you list names in `sections.featured`.
+Repos named `config`, `readme` or matching your username are excluded, and so are forks, unless they are listed in `sections.featured`. It shows up to 6 projects, sorted by stars, unless you list names in `sections.featured`.
 
 **What happens when I hit the rate limit?**
 GitHub rejects further requests until the hour resets. Authentication is not implemented by default, so wait or add a token to the fetch.

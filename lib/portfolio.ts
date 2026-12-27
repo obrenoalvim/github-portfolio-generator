@@ -11,6 +11,7 @@ export interface Repository {
   updated_at: string;
   topics: string[];
   is_template: boolean;
+  fork: boolean;
 }
 
 export interface ExperienceItem {
@@ -105,10 +106,7 @@ export function toUsername(value: string): string {
 export function listProjects(repos: Repository[], username: string): Repository[] {
   const hidden = ['config', 'readme', username.toLowerCase()];
   return repos
-    .filter((repo) => {
-      const name = repo.name.toLowerCase();
-      return !name.includes('fork') && !hidden.includes(name);
-    })
+    .filter((repo) => !repo.fork && !hidden.includes(repo.name.toLowerCase()))
     .sort((a, b) => {
       if (a.is_template !== b.is_template) return a.is_template ? 1 : -1;
       return b.stargazers_count - a.stargazers_count;

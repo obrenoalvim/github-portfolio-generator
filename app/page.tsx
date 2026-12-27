@@ -221,9 +221,7 @@ export default function Home() {
               <pre className="rounded-md border border-border bg-background p-4 font-mono text-[13px] leading-relaxed overflow-x-auto text-foreground/80">
 {`{
   "theme": {
-    "primaryColor": "#3B82F6",
-    "backgroundColor": "#F8FAFC",
-    "textColor": "#1E293B"
+    "primaryColor": "#3B82F6"
   },
   "sections": {
     "about": "Desenvolvedor apaixonado por...",

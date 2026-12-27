@@ -47,9 +47,7 @@ Users can create a public GitHub repository named `config` containing a `portfol
 ```json
 {
   "theme": {
-    "primaryColor": "#3B82F6",
-    "backgroundColor": "#F8FAFC",
-    "textColor": "#1E293B"
+    "primaryColor": "#3B82F6"
   },
   "sections": {
     "about": "Developer passionate about...",

@@ -79,9 +79,7 @@ Exemplo de `portfolio.json`:
 ```json
 {
   "theme": {
-    "primaryColor": "#3B82F6",
-    "backgroundColor": "#F8FAFC",
-    "textColor": "#1E293B"
+    "primaryColor": "#3B82F6"
   },
   "sections": {
     "about": "Desenvolvedor apaixonado por...",
@@ -111,8 +109,6 @@ Exemplo de `portfolio.json`:
 
 Campos suportados:
 - `theme.primaryColor`: cor de destaque (links, ícones)
-- `theme.backgroundColor`: cor de fundo da página
-- `theme.textColor`: cor de texto (opcional)
 - `sections.about`: texto de apresentação (sobre)
 - `sections.skills`: lista de habilidades exibidas como badges
 - `sections.featured`: nomes dos repositórios a destacar (diferencia maiúsculas), na ordem em que você escrever
@@ -130,7 +126,7 @@ Campos suportados:
 - Calcula as principais tecnologias a partir do campo `language` dos repositórios
 - "Stars Total" soma as stars de **todos** os repositórios públicos do usuário (não só os exibidos)
 
-Observação: repositórios cujo nome contenha "fork" são filtrados.
+Observação: forks ficam de fora, a não ser que sejam listados em `sections.featured`.
 
 ## Limites da API do GitHub
 - O projeto utiliza a API pública sem autenticação por padrão (60 requisições/hora por IP)
@@ -158,7 +154,7 @@ Não. Ele lê dados públicos da API do GitHub sem autenticação, o que permite
 Crie um repositório público chamado `config` com um arquivo `portfolio.json` na raiz. Veja [Personalização](#personalização-repositório-config). Meu exemplo está em [obrenoalvim/config](https://github.com/obrenoalvim/config).
 
 **Por que um dos meus repositórios não aparece?**
-Repos chamados `config`, `readme` ou com o seu nome de usuário ficam de fora, e os que têm "fork" no nome também. Ele mostra até 6 projetos, ordenados por estrelas, a não ser que você liste nomes em `sections.featured`.
+Repos chamados `config`, `readme` ou com o seu nome de usuário ficam de fora, e os forks também, a não ser que você liste o nome deles em `sections.featured`. Ele mostra até 6 projetos, ordenados por estrelas, a não ser que você liste nomes em `sections.featured`.
 
 **O que acontece quando bato no rate limit?**
 O GitHub recusa novas requisições até a hora virar. A autenticação não vem implementada por padrão, então espere ou adicione um token ao fetch.

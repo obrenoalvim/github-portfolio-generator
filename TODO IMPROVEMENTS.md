@@ -4,24 +4,6 @@
 
 ## Pending Changes
 
-### `backgroundColor` and `textColor` are documented but do nothing
-- **Category:** UI-UX
-- **Flagged by:** PO, UX
-- **What:** Either apply both colors to the portfolio page or remove them from the docs and examples.
-- **Where:** `app/[username]/page.tsx`, `app/page.tsx` (example), `README.md`, `README.pt.md`, `public/llms.txt`
-- **Why:** Since the dark terminal redesign the page ignores both fields, so people fill them in and see no change.
-- **Risk:** Applying them affects cards, borders and secondary text, which were drawn for a dark page. Existing configs with a light background would change look at once.
-- **Effort:** Low to remove, Medium to apply
-
-### Real forks are listed as the user's own projects
-- **Category:** Feature
-- **Flagged by:** PO, PM
-- **What:** Use the API's `fork` field to leave forks out of the projects and languages, instead of matching "fork" in the name.
-- **Where:** `lib/portfolio.ts` (`listProjects`), READMEs
-- **Why:** A fork named `hydra` shows up as the user's project, while an original repo named `forklift` is hidden.
-- **Risk:** It changes documented behavior. People who maintain a fork would need to list it in `sections.featured`.
-- **Effort:** Low
-
 ## Applied (2026-09-12)
 - `README.md`, `README.pt.md` — Fixed stale "Next.js 13 (App Router)" tech-stack line; `package.json` has been on Next.js 15 since commit `9f12dbe`.
 - `CONTRIBUTING.md` — Fixed stale clone instructions (`brenoalvim/portfolioGenerator`) left over from before the repo rename; now matches the actual `git remote` (`obrenoalvim/github-portfolio-generator`).

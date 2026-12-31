@@ -18,6 +18,8 @@ Type a username, get featured projects, top technologies and an optional experie
 
 [Tech stack](#tech-stack) · [Install & run](#install--run-development) · [Customization](#customization-config-repo) · [How repos are chosen](#how-repos-are-chosen) · [FAQ](#faq)
 
+<img src=".github/social-preview.png" alt="github-portfolio-generator: Your GitHub profile, compiled to a portfolio." width="860">
+
 </div>
 
 ---

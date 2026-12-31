@@ -18,6 +18,8 @@ Digite um usuário e receba projetos em destaque, tecnologias principais e uma l
 
 [Tecnologias](#tecnologias) · [Instalação](#instalação-e-execução-desenvolvimento) · [Personalização](#personalização-repositório-config) · [Como os repositórios são escolhidos](#como-os-repositórios-são-escolhidos) · [Perguntas frequentes](#perguntas-frequentes)
 
+<img src=".github/social-preview.png" alt="github-portfolio-generator: Your GitHub profile, compiled to a portfolio." width="860">
+
 </div>
 
 ---

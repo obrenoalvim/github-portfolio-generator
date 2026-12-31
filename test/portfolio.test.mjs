@@ -22,6 +22,7 @@ const repo = (name, stars = 0, extra = {}) => ({
   name,
   stargazers_count: stars,
   is_template: false,
+  fork: false,
   ...extra,
 });
 const names = (repos) => repos.map((item) => item.name);
@@ -70,12 +71,12 @@ test('the home field accepts a username, a mention or a profile address', () => 
   }
 });
 
-test('projects leave out config, readme, the profile repo and fork names, templates last', () => {
+test('projects leave out config, readme, the profile repo and forks, templates last', () => {
   const repos = [
     repo('config'),
     repo('README'),
     repo('Octocat'),
-    repo('my-fork', 50),
+    repo('my-fork', 50, { fork: true }),
     repo('template', 90, { is_template: true }),
     repo('small', 1),
     repo('big', 10),
@@ -83,8 +84,24 @@ test('projects leave out config, readme, the profile repo and fork names, templa
   assert.deepEqual(names(listProjects(repos, 'octocat')), ['big', 'small', 'template']);
 });
 
+test('a real fork is left out even without "fork" in its name', () => {
+  const repos = [repo('hydra', 500, { fork: true }), repo('mine', 1)];
+  assert.deepEqual(names(listProjects(repos, 'octocat')), ['mine']);
+});
+
+test('an original repo with "fork" in its name stays', () => {
+  const repos = [repo('forklift', 3)];
+  assert.deepEqual(names(listProjects(repos, 'octocat')), ['forklift']);
+});
+
+test('a fork listed in featured still shows', () => {
+  const repos = [repo('hydra', 500, { fork: true }), repo('mine', 1)];
+  const projects = listProjects(repos, 'octocat');
+  assert.deepEqual(names(pickFeatured(repos, projects, ['hydra'])), ['hydra']);
+});
+
 test('featured repos follow the order of the config and may include any repo', () => {
-  const repos = [repo('a', 10), repo('b', 5), repo('my-fork', 1)];
+  const repos = [repo('a', 10), repo('b', 5), repo('my-fork', 1, { fork: true })];
   const projects = listProjects(repos, 'octocat');
   assert.deepEqual(names(pickFeatured(repos, projects, ['my-fork', 'b', 'gone', 'b'])), [
     'my-fork',

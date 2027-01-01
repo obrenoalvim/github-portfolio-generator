@@ -13,6 +13,7 @@ const {
   pickFeatured,
   toJsonLd,
   toLinkedinUrl,
+  isUsername,
   toReadableColor,
   toUsername,
   toWebUrl,
@@ -68,6 +69,15 @@ test('the home field accepts a username, a mention or a profile address', () => 
     'https://www.github.com/octocat?tab=repositories',
   ]) {
     assert.equal(toUsername(value), 'octocat');
+  }
+});
+
+test('usernames have letters, numbers and hyphens, up to 39 characters, old accounts included', () => {
+  for (const value of ['octocat', 'a-b', 'a'.repeat(39), 'name_company', 'old-', 'a--b']) {
+    assert.equal(isUsername(value), true, value);
+  }
+  for (const value of ['', '-a', 'a'.repeat(40), 'a b', 'favicon.ico']) {
+    assert.equal(isUsername(value), false, value);
   }
 });
 

@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Without experience in `portfolio.json`, the featured projects fill the right column instead of leaving it empty.
+- Long repository names are cut on small screens instead of stretching the grid.
+- The error screen has a "tentar novamente" button, hidden when the user does not exist.
+- Switching quickly between profiles never shows the data of the previous one.
+- A username GitHub does not know returns HTTP 404 with a "not found" page, instead of 200. Names that are not valid GitHub usernames are also 404, without calling GitHub.
 - Website links typed on GitHub without `https://` opened a broken page inside the portfolio. They now open the site.
 - `sections.about` only appeared when the GitHub profile also had a bio.
 - `sections.featured` now follows the order you wrote and can include any of your repos.

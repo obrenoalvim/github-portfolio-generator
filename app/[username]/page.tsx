@@ -1,31 +1,28 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Github,
-  ExternalLink,
-  Star,
-  GitFork,
   MapPin,
   Calendar,
   Users,
-  BookOpen,
   Code,
   ArrowLeft,
   Linkedin,
   Globe,
   Mail,
   BarChart3,
-  FolderGit2,
+  RefreshCw,
 } from 'lucide-react';
 import ExperienceTimeline from '@/components/ExperienceTimeline';
+import FeaturedProjects, { LANGUAGE_COLORS } from '@/components/FeaturedProjects';
 import {
   listProjects,
   parseConfig,
@@ -53,27 +50,10 @@ interface GitHubUser {
   email: string;
 }
 
-// Cores oficiais aproximadas do GitHub Linguist, usadas no indicador de linguagem
-const LANGUAGE_COLORS: Record<string, string> = {
-  JavaScript: '#f1e05a',
-  TypeScript: '#3178c6',
-  Python: '#3572A5',
-  HTML: '#e34c26',
-  CSS: '#563d7c',
-  Java: '#b07219',
-  Go: '#00ADD8',
-  Rust: '#dea584',
-  'C++': '#f34b7d',
-  C: '#555555',
-  'C#': '#178600',
-  Ruby: '#701516',
-  PHP: '#4F5D95',
-  Shell: '#89e051',
-  Swift: '#F05138',
-  Kotlin: '#A97BFF',
-  Vue: '#41b883',
-  Dart: '#00B4AB',
-};
+interface ProfileError {
+  message: string;
+  retryable: boolean;
+}
 
 async function fetchRepositories(
   uname: string
@@ -124,9 +104,13 @@ async function fetchLinkedin(uname: string): Promise<string | undefined> {
 }
 
 export default function UsernamePage() {
-  const router = useRouter();
   const params = useParams<{ username: string }>();
   const username = params?.username;
+  return <ProfilePage key={username} username={username} />;
+}
+
+function ProfilePage({ username }: { username: string | undefined }) {
+  const router = useRouter();
 
   const [user, setUser] = useState<GitHubUser | null>(null);
   const [repositories, setRepositories] = useState<Repository[]>([]);
@@ -134,9 +118,13 @@ export default function UsernamePage() {
   const [config, setConfig] = useState<Config | null>(null);
   const [autoLinkedin, setAutoLinkedin] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ProfileError | null>(null);
+  const requestRef = useRef(0);
 
   const fetchUserData = async (uname: string) => {
+    const request = ++requestRef.current;
+    const isCurrent = () => request === requestRef.current;
+    let retryable = true;
     try {
       setLoading(true);
       setError(null);
@@ -148,6 +136,7 @@ export default function UsernamePage() {
         throw new Error('Sem resposta do GitHub. Confira sua conexão e tente novamente.');
       }
       if (userResponse.status === 404) {
+        retryable = false;
         throw new Error(
           'Usuário não encontrado. Verifique se o nome está correto e se o perfil é público.'
         );
@@ -167,6 +156,7 @@ export default function UsernamePage() {
         fetchConfig(uname),
         fetchLinkedin(uname),
       ]);
+      if (!isCurrent()) return;
 
       setUser(userData);
       setRepositories(repos.items);
@@ -174,9 +164,13 @@ export default function UsernamePage() {
       setConfig(userConfig);
       setAutoLinkedin(linkedin);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao carregar dados');
+      if (!isCurrent()) return;
+      setError({
+        message: err instanceof Error ? err.message : 'Erro ao carregar dados',
+        retryable,
+      });
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   };
 
@@ -189,7 +183,13 @@ export default function UsernamePage() {
   }
 
   if (error || !user) {
-    return <ErrorState error={error} onBack={() => router.push('/')} />;
+    return (
+      <ErrorState
+        error={error}
+        onBack={() => router.push('/')}
+        onRetry={() => username && fetchUserData(username)}
+      />
+    );
   }
 
   const primaryColor = toReadableColor(config?.primaryColor || '#3B82F6');
@@ -202,6 +202,16 @@ export default function UsernamePage() {
   const totalStars = repositories.reduce((sum, repo) => sum + repo.stargazers_count, 0);
   const projects = listProjects(repositories, user.login);
   const featuredRepos = pickFeatured(repositories, projects, config?.featured);
+  const hasExperience = (config?.experience.length ?? 0) > 0;
+  const featuredProps = {
+    repos: featuredRepos,
+    projectCount: projects.length,
+    login: user.login,
+    publicRepos: user.public_repos,
+    htmlUrl: user.html_url,
+    reposComplete,
+    primaryColor,
+  };
 
   const topLanguages = projects
     .filter((repo) => !!repo.language)
@@ -383,141 +393,20 @@ export default function UsernamePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-2 space-y-8">
-            {/* Linha do tempo de experiência no topo da coluna direita */}
-            <ExperienceTimeline
-              experiences={config?.experience || []}
-              primaryColor={primaryColor}
-            />
+          <div className="min-w-0 lg:col-span-2 space-y-8">
+            {hasExperience ? (
+              /* Linha do tempo de experiência no topo da coluna direita */
+              <ExperienceTimeline
+                experiences={config?.experience || []}
+                primaryColor={primaryColor}
+              />
+            ) : (
+              <FeaturedProjects {...featuredProps} inColumn />
+            )}
           </div>
         </div>
 
-        {/* Repositories */}
-        <div>
-          <p className="font-mono text-xs text-muted-foreground mb-3">
-            <span className="text-primary">$</span> ls ./projetos --featured
-          </p>
-          <h2 className="font-display text-2xl font-bold mb-6 flex items-center space-x-3">
-            <BookOpen className="h-6 w-6" style={{ color: primaryColor }} />
-            <span>Projetos em Destaque</span>
-          </h2>
-
-          {(!reposComplete || featuredRepos.length === 0) && (
-            <p role="status" className="mb-6 font-mono text-sm text-muted-foreground">
-              {reposComplete
-                ? 'Nenhum projeto público para mostrar.'
-                : 'O GitHub não entregou a lista completa de repositórios. Recarregue a página mais tarde.'}
-            </p>
-          )}
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {featuredRepos.map((repo) => {
-              const homepageUrl = toWebUrl(repo.homepage);
-              return (
-                <Card
-                  key={repo.id}
-                  className="border-border bg-card shadow-none hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40 transition-all duration-200 overflow-hidden p-0"
-                >
-                  <div className="flex items-center gap-2 border-b border-border bg-white/[0.03] px-4 py-2">
-                    <FolderGit2 className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />
-                    <span className="font-mono text-xs text-muted-foreground truncate">
-                      ~/{user.login}/{repo.name}
-                    </span>
-                  </div>
-
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <CardTitle className="text-base font-mono line-clamp-1">
-                        {repo.name}
-                      </CardTitle>
-                      <div className="flex items-center gap-1 shrink-0">
-                        {homepageUrl && !homepageUrl.includes('github.com') && (
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0" asChild>
-                            <a
-                              href={homepageUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Abrir site de ${repo.name}`}
-                            >
-                              <Globe className="h-3.5 w-3.5" />
-                            </a>
-                          </Button>
-                        )}
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" asChild>
-                          <a
-                            href={repo.html_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Abrir ${repo.name} no GitHub`}
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </a>
-                        </Button>
-                      </div>
-                    </div>
-                    {repo.description && (
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {repo.description}
-                      </p>
-                    )}
-                  </CardHeader>
-
-                  <CardContent className="pt-0">
-                    <div className="space-y-3">
-                      {/* Topics */}
-                      {repo.topics.length > 0 && (
-                        <div className="flex flex-wrap gap-1">
-                          {repo.topics.slice(0, 3).map((topic) => (
-                            <Badge key={topic} variant="outline" className="font-mono text-[10px] border-border">
-                              {topic}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Stats and Language */}
-                      <div className="flex items-center justify-between text-xs text-muted-foreground font-mono pt-1 border-t border-border">
-                        <div className="flex items-center space-x-4 pt-3">
-                          {repo.language && (
-                            <span className="flex items-center space-x-1.5">
-                              <div
-                                className="w-2.5 h-2.5 rounded-full"
-                                style={{ backgroundColor: LANGUAGE_COLORS[repo.language] || primaryColor }}
-                              />
-                              <span>{repo.language}</span>
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center space-x-3 pt-3">
-                          <span className="flex items-center space-x-1">
-                            <Star className="h-3 w-3" />
-                            <span>{repo.stargazers_count}</span>
-                          </span>
-                          <span className="flex items-center space-x-1">
-                            <GitFork className="h-3 w-3" />
-                            <span>{repo.forks_count}</span>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-
-          {projects.length > 6 && (
-            <div className="text-center mt-8">
-              <Button variant="outline" asChild className="font-mono">
-                <a href={user.html_url} target="_blank" rel="noopener noreferrer">
-                  ver todos os {user.public_repos} repositórios
-                  <Github className="h-4 w-4 ml-2" />
-                </a>
-              </Button>
-            </div>
-          )}
-        </div>
+        {hasExperience && <FeaturedProjects {...featuredProps} />}
 
         {/* Footer */}
         <div className="text-center mt-16 pt-8 border-t border-border font-mono text-xs">
@@ -621,7 +510,15 @@ function LoadingSkeleton() {
   );
 }
 
-function ErrorState({ error, onBack }: { error: string | null; onBack: () => void }) {
+function ErrorState({
+  error,
+  onBack,
+  onRetry,
+}: {
+  error: ProfileError | null;
+  onBack: () => void;
+  onRetry: () => void;
+}) {
   return (
     <div className="min-h-screen bg-background bg-grain bg-scanlines flex items-center justify-center">
       <div className="max-w-md mx-auto text-center space-y-6 px-4">
@@ -635,15 +532,23 @@ function ErrorState({ error, onBack }: { error: string | null; onBack: () => voi
           <div className="p-5 space-y-2">
             <p className="diff-remove">- fetch(usuário) falhou</p>
             <p role="alert" className="text-muted-foreground">
-              {error || 'Não foi possível carregar o perfil do GitHub'}
+              {error?.message || 'Não foi possível carregar o perfil do GitHub'}
             </p>
           </div>
         </div>
 
-        <Button onClick={onBack} className="w-full font-mono">
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          cd ~/
-        </Button>
+        <div className="space-y-3">
+          {error?.retryable && (
+            <Button onClick={onRetry} className="w-full font-mono">
+              <RefreshCw className="h-4 w-4 mr-2" />
+              tentar novamente
+            </Button>
+          )}
+          <Button onClick={onBack} variant="outline" className="w-full font-mono">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            cd ~/
+          </Button>
+        </div>
       </div>
     </div>
   );

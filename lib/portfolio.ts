@@ -103,6 +103,10 @@ export function toUsername(value: string): string {
     .replace(/[/?#].*$/, '');
 }
 
+export function isUsername(value: string): boolean {
+  return value.length <= 39 && /^[a-z0-9][a-z0-9-]*(?:_[a-z0-9]+)?$/i.test(value);
+}
+
 export function listProjects(repos: Repository[], username: string): Repository[] {
   const hidden = ['config', 'readme', username.toLowerCase()];
   return repos

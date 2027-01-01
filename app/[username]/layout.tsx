@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { toJsonLd, toWebUrl } from '@/lib/portfolio';
+import { notFound } from 'next/navigation';
+import { isUsername, toJsonLd, toWebUrl } from '@/lib/portfolio';
 
 interface GitHubUserMeta {
   name?: string;
@@ -15,15 +16,13 @@ interface GitHubUserMeta {
 }
 
 async function fetchGitHubUser(uname: string): Promise<GitHubUserMeta | null> {
-  try {
-    const res = await fetch(`https://api.github.com/users/${uname}`, {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return null;
-    return res.json() as Promise<GitHubUserMeta>;
-  } catch {
-    return null;
-  }
+  if (!isUsername(uname)) notFound();
+  const res = await fetch(`https://api.github.com/users/${uname}`, {
+    next: { revalidate: 3600 },
+  }).catch(() => null);
+  if (res?.status === 404) notFound();
+  if (!res?.ok) return null;
+  return res.json().catch(() => null);
 }
 
 export async function generateMetadata({
